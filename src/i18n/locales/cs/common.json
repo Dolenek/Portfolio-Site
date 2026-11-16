@@ -82,6 +82,12 @@
         "why": "Projekt vznikl z potřeby zautomatizovat opakované úkony, které ručně zabíraly zbytečně moc času.",
         "impact": "Synchronizuje cooldowny z odpovědí bota, deduplikuje interaktivní výzvy, řeší guard/captcha incidenty a poskytuje logy i ovládací UI pro dlouhodobý provoz."
       },
+      "dobry-farmar": {
+        "title": "Dobrý farmář",
+        "summary": "Vedl jsem rekonstrukci české farmářské hry pro Windows. AI agent analyzoval původní program v Ghidře a obnovil sestavitelný zdrojový kód v C++.",
+        "why": "Chtěl jsem mít možnost upravovat zdrojový kód hry a vytvářet pro ni mody.",
+        "impact": "Práci agenta jsem rozdělil do etap, stanovil kritéria dokončení a zadal průběžné porovnávání s originálem. Testy pokryly 48 kroků tutoriálu a ověřily přenos uložených her v obou směrech."
+      },
       "kuchar-v-akci": {
         "title": "Recepty v Akci",
         "summary": "Platforma s recepty sestavenými z potravin, které jsou právě ve slevě v supermarketových letácích. Pomáhá naplánovat levnější nákup i to, co z něj uvařit.",

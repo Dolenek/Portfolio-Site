@@ -4,6 +4,7 @@ type ProjectId =
   | "chat-context"
   | "deadlock-patch-notes"
   | "levne-deskovky"
+  | "dobry-farmar"
   | "kuchar-v-akci"
   | "portfolio"
   | "discord-automation"
@@ -20,6 +21,7 @@ export type Project = {
   };
   previewGradient: [string, string];
   previewImage?: ResponsiveImage;
+  previewAspectRatio?: string;
 };
 
 export const featuredProjects: Project[] = [
@@ -54,6 +56,17 @@ export const featuredProjects: Project[] = [
     },
     previewGradient: ["#f9d976", "#b8325f"],
     previewImage: projectPreviewImages.levneDeskovky
+  },
+  {
+    id: "dobry-farmar",
+    year: "2026",
+    tech: ["C++", "CMake", "Win32", "Ghidra"],
+    links: {
+      github: "https://github.com/Dolenek/dobry-farmar-reconstructed"
+    },
+    previewGradient: ["#e6c17a", "#4d7135"],
+    previewImage: projectPreviewImages.dobryFarmar,
+    previewAspectRatio: "4 / 3"
   },
   {
     id: "kuchar-v-akci",

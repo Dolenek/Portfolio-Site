@@ -82,6 +82,12 @@
         "why": "The project came from a need to automate repetitive actions that took too much manual time.",
         "impact": "Synchronizes cooldowns from bot replies, deduplicates interactive prompts, handles guard/captcha incidents, and provides logs plus a control UI for long-running operation."
       },
+      "dobry-farmar": {
+        "title": "Dobrý farmář",
+        "summary": "I led the reconstruction of a Czech farming game for Windows. An AI agent analyzed the original program in Ghidra and reconstructed buildable C++ source code.",
+        "why": "I wanted to be able to edit the game's source code and create mods for it.",
+        "impact": "I broke the work into stages, set acceptance criteria, and directed the agent to check its work against the original throughout the project. Tests covered 48 tutorial steps and verified save transfers in both directions."
+      },
       "kuchar-v-akci": {
         "title": "Recepty v Akci",
         "summary": "A recipe platform built around products currently on sale in supermarket flyers. It helps people plan a lower-cost shop and decide what to cook from it.",

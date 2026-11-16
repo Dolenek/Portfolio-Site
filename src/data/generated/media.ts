@@ -60,6 +60,22 @@ export const projectPreviewImages = {
       }
     ]
   },
+  dobryFarmar: {
+    src: "/assets/generated/projects/dobry-farmar-800.jpeg",
+    width: 800,
+    height: 600,
+    sizes: "(max-width: 900px) calc(100vw - 2rem), 720px",
+    sources: [
+      {
+        type: "image/avif",
+        srcSet: "/assets/generated/projects/dobry-farmar-480.avif 480w, /assets/generated/projects/dobry-farmar-800.avif 800w"
+      },
+      {
+        type: "image/webp",
+        srcSet: "/assets/generated/projects/dobry-farmar-480.webp 480w, /assets/generated/projects/dobry-farmar-800.webp 800w"
+      }
+    ]
+  },
   kucharVAkci: {
     src: "/assets/generated/projects/kuchar-v-akci-1200.jpeg",
     width: 1200,

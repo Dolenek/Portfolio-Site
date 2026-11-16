@@ -30,7 +30,7 @@ type ProjectTitleProps = {
 
 const ProjectMedia = ({ project, projectTitle }: ProjectTitleProps) => {
   const previewStyle = project.previewImage
-    ? undefined
+    ? { aspectRatio: project.previewAspectRatio }
     : ({
         backgroundImage: `linear-gradient(135deg, ${project.previewGradient[0]}, ${project.previewGradient[1]})`
       } as const);
