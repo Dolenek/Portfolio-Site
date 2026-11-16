@@ -60,63 +60,57 @@
     "items": {
       "chat-context": {
         "title": "Chat Context",
-        "summary": "Self-hosted webová a desktopová aplikace pro kontextové dotazování LLM nad archivem konverzací s odpověďmi podloženými původními zprávami.",
-        "why": "Vznikla, když moje historie přesáhla tři miliony zpráv a běžné hledání podle klíčových slov nedokázalo najít potřebné informace ani jejich souvislosti.",
-        "impact": "Python backend ve FastAPI kombinuje hybridní RAG, fulltextové a vektorové vyhledávání a tool calling. Generace několika embedding indexů publikuje atomicky. JavaScriptové UI běží v Electronu i na zabezpečeném webu."
+        "summary": "Vytvořil jsem asistenta pro vlastní archiv více než tří milionů zpráv z Discordu a WhatsAppu. Na otázku „Na kdy jsme se domluvili?“ odpoví a ukáže původní zprávy, ze kterých vychází.",
+        "details": "V režimu s nástroji si model podle otázky vybere, jestli hledat podle významu, nebo podle konkrétního výrazu. Když potřebuje víc kontextu, dohledá i okolní zprávy."
       },
       "deadlock-patch-notes": {
         "title": "Deadlock Patch Notes",
-        "summary": "Přehledný archiv aktualizací hry Deadlock, ve kterém lze na jednom místě procházet změny hrdinů, předmětů a schopností i jejich vývoj v čase.",
-        "why": "Vznikl proto, že jsou oficiální changelogy rozdělené mezi mnoho příspěvků a jejich porovnávání je zbytečně nepřehledné.",
-        "impact": "Next.js frontend využívá Go API nad PostgreSQL read modely. Go pipeline automaticky stahuje, parsuje a deduplikuje aktualizace; API má OpenAPI dokumentaci a aplikace běží v Dockeru."
+        "summary": "Postavil jsem archiv aktualizací hry Deadlock, ve kterém hráči vidí, jak se jednotliví hrdinové a předměty měnili v čase.",
+        "details": "Import spojuje záznamy o stejných změnách z oficiálního fóra a Steamu. Když je fórum nedostupné, pokračuje s daty ze Steamu. Archiv má veřejné REST API s dokumentací OpenAPI."
       },
       "levne-deskovky": {
         "title": "Deskovky Levně",
-        "summary": "Český srovnávač cen deskových her, který na jednom místě ukazuje nabídky různých e-shopů, dostupnost a vývoj cen. Pomáhá rychle zjistit, kde hru koupit nejlevněji a zda je sleva opravdu výhodná.",
-        "why": "Vznikl, protože ruční porovnávání cen mezi obchody a hlídání oblíbených her zabíralo zbytečně moc času.",
-        "impact": "Frontend v Reactu a TypeScriptu komunikuje se samostatným Go API. PostgreSQL uchovává katalog a historii cen, Redis zrychluje opakované požadavky a aplikace má SEO prerendering, E2E testy v Playwrightu a Docker nasazení."
+        "summary": "Postavil jsem český srovnávač cen pro více než 25 000 deskových her. Páruje nabídky téže hry, i když ji obchody uvádějí pod různými názvy, a ukazuje historii cen u jednotlivých prodejců.",
+        "details": "Pro katalog a vyhledávání jsem napsal API v Go. Pracuje s více než třemi miliony cenových záznamů v PostgreSQL."
       },
       "discord-automation": {
         "title": "Automatizace pro Discord",
-        "summary": "Desktopová WPF aplikace s WebView2, která automatizuje posílání příkazů přes DevTools a sleduje zprávy přes DOM polling.",
-        "why": "Projekt vznikl z potřeby zautomatizovat opakované úkony, které ručně zabíraly zbytečně moc času.",
-        "impact": "Synchronizuje cooldowny z odpovědí bota, deduplikuje interaktivní výzvy, řeší guard/captcha incidenty a poskytuje logy i ovládací UI pro dlouhodobý provoz."
+        "summary": "Napsal jsem desktopovou aplikaci v C#, která automatizuje opakované příkazy pro herního bota na Discordu.",
+        "details": "Aplikace čte z odpovědí bota, kdy bude která akce znovu dostupná, a podle toho naplánuje další příkazy."
       },
       "dobry-farmar": {
         "title": "Dobrý farmář",
-        "summary": "Vedl jsem rekonstrukci české farmářské hry pro Windows. AI agent analyzoval původní program v Ghidře a obnovil sestavitelný zdrojový kód v C++.",
-        "why": "Chtěl jsem mít možnost upravovat zdrojový kód hry a vytvářet pro ni mody.",
-        "impact": "Práci agenta jsem rozdělil do etap, stanovil kritéria dokončení a zadal průběžné porovnávání s originálem. Testy pokryly 48 kroků tutoriálu a ověřily přenos uložených her v obou směrech."
+        "summary": "Chtěl jsem získat zdrojový kód Dobrého farmáře, abych mohl hru upravovat a dělat pro ni mody. Práci AI agenta jsem rozdělil do etap, pro každou určil podmínky dokončení a zadal průběžné porovnávání s originálem.",
+        "details": "Agent analyzoval původní hru v Ghidře a obnovil sestavitelný kód v C++. Testy ověřily 48 kroků tutoriálu a přenos uložené hry mezi verzemi v obou směrech."
       },
       "kuchar-v-akci": {
         "title": "Recepty v Akci",
-        "summary": "Platforma s recepty sestavenými z potravin, které jsou právě ve slevě v supermarketových letácích. Pomáhá naplánovat levnější nákup i to, co z něj uvařit.",
-        "why": "Vznikla z otázky, jak zjednodušit plánování nákupů a vaření bez procházení několika letáků a vymýšlení receptů.",
-        "impact": "React frontend je napojený na Supabase a self-hosted n8n pipeline. Ta každý den stahuje letáky, převádí je na obrázky, pomocí AI agentů extrahuje akční produkty, generuje recepty a publikuje je bez ručního zásahu."
+        "summary": "Postavil jsem web s recepty ze surovin, které jsou právě v akci v supermarketových letácích.",
+        "details": "Automatizace v n8n stáhne letáky. První AI agent v nich najde zlevněné produkty, druhý podle nich navrhne recepty. Ty se pak na webu zveřejní automaticky."
       },
       "smithing-master-bot": {
         "title": "Bot s PyAutoGUI",
-        "summary": "Desktopová automatizace využívající PyAutoGUI a OpenCV template matching pro ovládání Android emulátoru.",
-        "why": "Použil jsem ho jako praktický experiment s automatizací podle obrazu bez přímého API.",
-        "impact": "Detekuje šablony na obrazovce a automatizuje souboje, odměny i postup mapou v Android emulátoru."
+        "summary": "Zkoušel jsem, jak automatizovat hru v emulátoru Androidu podle obrazu na obrazovce, bez přístupu k API.",
+        "details": "OpenCV rozpoznává prvky hry podle šablon a PyAutoGUI podle nich ovládá souboje, sbírá odměny a postupuje po mapě."
       },
       "portfolio": {
         "title": "Osobní portfolio",
-        "summary": "Tento web postavený v Reactu, TypeScriptu a Tailwind CSS s důrazem na technicky věrohodnou prezentaci práce.",
-        "why": "Cílem bylo mít vlastní prostor, který ukazuje projekty víc do hloubky než běžný životopis.",
-        "impact": "Odděluje obsah projektů a profilu do typovaných dat, podporuje dvojjazyčný obsah, tmavý režim a přehlednou prezentaci projektů."
+        "summary": "Tenhle web jsem postavil, abych mohl svoje projekty ukázat podrobněji než v životopisu.",
+        "details": "České a anglické texty spravuji v i18next. Obě verze webu sdílejí stejná data projektů, včetně technologií, odkazů a náhledů."
       },
       "mobile-game-unity": {
         "title": "Mobilní hra v Unity",
-        "summary": "Android RPG prototyp v Unity s craftingem vybavení, postupem přes úrovně a ukládáním herního progresu.",
-        "why": "Projekt jsem vytvořil v rámci mé maturitní práce, abych si vyzkoušel kompletní herní smyčku od mechanik po Android build.",
-        "impact": "Doručil jsem hratelný Android build s 30 úrovněmi, progression systémem, inventářem vybavení a optimalizací pro mobilní obrazovky."
+        "summary": "Jako maturitní práci jsem vytvořil hratelné RPG v Unity pro Android s 30 úrovněmi.",
+        "details": "Naprogramoval jsem výrobu vybavení, inventář a ukládání postupu, aby hráč mohl pokračovat tam, kde skončil."
       }
     },
-    "techLabel": "Stack",
+    "techLabel": "Technologie",
     "actions": {
       "github": "GitHub",
-      "demo": "Live"
+      "demo": "Otevřít web",
+      "linkLabel": "{{action}} – {{project}}",
+      "previewLabel": "Náhled projektu {{project}}",
+      "previewLinkLabel": "Náhled projektu {{project}} – {{action}}"
     },
     "moreCta": "Zobrazit další projekty",
     "morePage": {

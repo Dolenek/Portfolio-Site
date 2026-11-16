@@ -10,11 +10,11 @@
 - Featured project cards come from `featuredProjects` in `src/data/projects.ts`.
 - Additional project cards come from `additionalProjects` in `src/data/projects.ts`.
 - Project card copy comes from `projects.items` in locale files.
-- Each project copy entry contains a title, short summary, motivation sentence, and technical impact sentence.
-- Card actions expose GitHub and demo links when present.
+- Each project copy entry contains a title, a short `summary`, and `details` describing a technical choice or result. Both locale files use the same keys.
+- Cards show the title and copy before the technologies and localized GitHub and website links, when present.
 
 ## Additional Routes
-- `/projects` renders featured projects first and additional projects below them.
+- `/projects` renders featured projects first and additional projects under a separate heading below them.
 - The header projects item and home-page "more projects" CTA open `/projects`.
 - The `/projects` and `/about` back CTAs return to the home page hero.
 - `/about` renders localized intro text and timeline entries from `about.timeline`.

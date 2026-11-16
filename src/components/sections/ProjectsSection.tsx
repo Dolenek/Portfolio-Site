@@ -4,23 +4,11 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { featuredProjects, type Project } from "../../data/projects";
-import { ProjectCard } from "./projects/ProjectCard";
+import { ProjectCard, type ProjectCopy } from "./projects/ProjectCard";
 import "./projects/ProjectsSection.base.css";
 import "./projects/ProjectsSection.responsive.css";
 
-type ProjectCopy = {
-  title: string;
-  summary: string;
-  why: string;
-  impact: string;
-};
-
-type ProjectCopyMap = Record<string, ProjectCopy>;
-
-type ProjectActionLabels = {
-  github: string;
-  demo: string;
-};
+type ProjectCopyMap = Record<Project["id"], ProjectCopy>;
 
 type ProjectsSectionProps = {
   alignOffset?: number;
@@ -28,7 +16,6 @@ type ProjectsSectionProps = {
   introKey?: string;
   items?: Project[];
   sectionId?: string;
-  showHeader?: boolean;
   showMoreLink?: boolean;
   trackInScrollSpy?: boolean;
 };
@@ -39,28 +26,25 @@ const ProjectsSectionComponent = ({
   introKey,
   items = featuredProjects,
   sectionId = "projects",
-  showHeader = true,
   showMoreLink = true,
   trackInScrollSpy = true
 }: ProjectsSectionProps) => {
   const { t } = useTranslation();
   const projectCopy = t("projects.items", { returnObjects: true }) as ProjectCopyMap;
   const techLabel = t("projects.techLabel");
-  const actionLabels = t("projects.actions", { returnObjects: true }) as ProjectActionLabels;
+  const headingId = `${sectionId}-heading`;
 
   return (
     <section
       id={sectionId}
       data-section={trackInScrollSpy ? sectionId : undefined}
       className="projects-river"
-      aria-label={showHeader ? undefined : t(headingKey)}
+      aria-labelledby={headingId}
     >
-      {showHeader ? (
-        <header className="projects-river__header">
-          <h2 className="projects-river__title">{t(headingKey)}</h2>
-          {introKey ? <p className="projects-river__subtitle">{t(introKey)}</p> : null}
-        </header>
-      ) : null}
+      <header className="projects-river__header">
+        <h2 id={headingId} className="projects-river__title">{t(headingKey)}</h2>
+        {introKey ? <p className="projects-river__subtitle">{t(introKey)}</p> : null}
+      </header>
 
       <ol className="projects-river__list">
         {items.map((project, index) => (
@@ -70,7 +54,6 @@ const ProjectsSectionComponent = ({
             copy={projectCopy[project.id]}
             align={(index + alignOffset) % 2 === 0 ? "left" : "right"}
             techLabel={techLabel}
-            actionLabels={actionLabels}
           />
         ))}
       </ol>

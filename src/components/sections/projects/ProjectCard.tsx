@@ -1,26 +1,20 @@
 import { ExternalLink, Github } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import type { Project } from "../../../data/projects";
 import { cn } from "../../../utils/cn";
 
-type ProjectCopy = {
+export type ProjectCopy = {
   title: string;
   summary: string;
-  why: string;
-  impact: string;
-};
-
-type ProjectActionLabels = {
-  github: string;
-  demo: string;
+  details: string;
 };
 
 type ProjectCardProps = {
   project: Project;
-  copy?: ProjectCopy;
+  copy: ProjectCopy;
   align: "left" | "right";
   techLabel: string;
-  actionLabels: ProjectActionLabels;
 };
 
 type ProjectTitleProps = {
@@ -29,13 +23,15 @@ type ProjectTitleProps = {
 };
 
 const ProjectMedia = ({ project, projectTitle }: ProjectTitleProps) => {
+  const { t } = useTranslation();
   const previewStyle = project.previewImage
     ? { aspectRatio: project.previewAspectRatio }
     : ({
         backgroundImage: `linear-gradient(135deg, ${project.previewGradient[0]}, ${project.previewGradient[1]})`
       } as const);
   const mediaHref = project.links.demo ?? project.links.github;
-  const mediaLabel = project.links.demo ? "Live" : "GitHub";
+  const action = t(project.links.demo ? "projects.actions.demo" : "projects.actions.github");
+  const labelValues = { project: projectTitle, action };
   const mediaContent = project.previewImage ? (
     <picture>
       {project.previewImage.sources.map((source) => (
@@ -48,7 +44,7 @@ const ProjectMedia = ({ project, projectTitle }: ProjectTitleProps) => {
       ))}
       <img
         src={project.previewImage.src}
-        alt={`${projectTitle} preview`}
+        alt={t("projects.actions.previewLabel", { project: projectTitle })}
         className="projects-river__media-image"
         loading="lazy"
         decoding="async"
@@ -73,21 +69,15 @@ const ProjectMedia = ({ project, projectTitle }: ProjectTitleProps) => {
       rel="noopener noreferrer"
       className="projects-river__media"
       style={previewStyle}
-      aria-label={`${projectTitle} ${mediaLabel}`}
+      aria-label={t(
+        project.previewImage ? "projects.actions.previewLinkLabel" : "projects.actions.linkLabel",
+        labelValues
+      )}
     >
       {mediaContent}
     </a>
   );
 };
-
-const ProjectCopyBlock = ({ copy, projectTitle }: Pick<ProjectTitleProps, "projectTitle"> & { copy?: ProjectCopy }) => (
-  <div className="projects-river__copy">
-    <h3 className="projects-river__name">{projectTitle}</h3>
-    <p className="projects-river__summary">{copy?.summary}</p>
-    <p className="projects-river__why">{copy?.why}</p>
-    <p className="projects-river__impact">{copy?.impact}</p>
-  </div>
-);
 
 const ProjectStack = ({ project, techLabel }: { project: Project; techLabel: string }) => (
   <div className="projects-river__stack-group" aria-label={techLabel}>
@@ -102,54 +92,48 @@ const ProjectStack = ({ project, techLabel }: { project: Project; techLabel: str
   </div>
 );
 
-const ProjectLinks = ({ project, projectTitle, labels }: ProjectTitleProps & { labels: ProjectActionLabels }) => (
-  <div className="projects-river__links">
-    {project.links.github ? (
-      <a
-        href={project.links.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="projects-river__link projects-river__link--icon"
-        aria-label={`${projectTitle} ${labels.github}`}
-      >
-        <Github className="projects-river__link-icon" />
-      </a>
-    ) : null}
-    {project.links.demo ? (
-      <a
-        href={project.links.demo}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="projects-river__link"
-        aria-label={`${projectTitle} ${labels.demo}`}
-      >
-        <ExternalLink className="projects-river__link-icon" />
-        <span>{labels.demo}</span>
-      </a>
-    ) : null}
-  </div>
-);
+const ProjectLinks = ({ project, projectTitle }: ProjectTitleProps) => {
+  const { t } = useTranslation();
+  const githubLabel = t("projects.actions.github");
+  const demoLabel = t("projects.actions.demo");
 
-type ProjectFooterProps = {
-  project: Project;
-  projectTitle: string;
-  actionLabels: ProjectActionLabels;
+  return (
+    <div className="projects-river__links">
+      {project.links.github ? (
+        <a
+          href={project.links.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="projects-river__link"
+          aria-label={t("projects.actions.linkLabel", { project: projectTitle, action: githubLabel })}
+        >
+          <Github className="projects-river__link-icon" aria-hidden="true" />
+          <span>{githubLabel}</span>
+        </a>
+      ) : null}
+      {project.links.demo ? (
+        <a
+          href={project.links.demo}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="projects-river__link"
+          aria-label={t("projects.actions.linkLabel", { project: projectTitle, action: demoLabel })}
+        >
+          <ExternalLink className="projects-river__link-icon" aria-hidden="true" />
+          <span>{demoLabel}</span>
+        </a>
+      ) : null}
+    </div>
+  );
 };
-
-const ProjectFooter = ({ project, projectTitle, actionLabels }: ProjectFooterProps) => (
-  <div className="projects-river__footer">
-    <ProjectLinks project={project} projectTitle={projectTitle} labels={actionLabels} />
-  </div>
-);
 
 export const ProjectCard = ({
   project,
   copy,
   align,
-  techLabel,
-  actionLabels
+  techLabel
 }: ProjectCardProps) => {
-  const projectTitle = copy?.title ?? project.id;
+  const projectTitle = copy.title;
 
   return (
     <li
@@ -166,13 +150,13 @@ export const ProjectCard = ({
         <ProjectMedia project={project} projectTitle={projectTitle} />
 
         <div className="projects-river__content">
+          <div className="projects-river__copy">
+            <h3 className="projects-river__name">{projectTitle}</h3>
+            <p>{copy.summary}</p>
+            <p>{copy.details}</p>
+          </div>
           <ProjectStack project={project} techLabel={techLabel} />
-          <ProjectCopyBlock copy={copy} projectTitle={projectTitle} />
-          <ProjectFooter
-            project={project}
-            actionLabels={actionLabels}
-            projectTitle={projectTitle}
-          />
+          <ProjectLinks project={project} projectTitle={projectTitle} />
         </div>
       </article>
     </li>

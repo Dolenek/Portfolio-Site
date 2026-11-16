@@ -76,17 +76,14 @@ export const ProjectsPage = () => {
           items={featuredProjects}
           showMoreLink={false}
         />
-        <div>
-          <ProjectsSection
-            alignOffset={featuredProjects.length}
-            headingKey="projects.morePage.additionalHeading"
-            items={additionalProjects}
-            sectionId="additional-projects"
-            showHeader={false}
-            showMoreLink={false}
-            trackInScrollSpy={false}
-          />
-        </div>
+        <ProjectsSection
+          alignOffset={featuredProjects.length}
+          headingKey="projects.morePage.additionalHeading"
+          items={additionalProjects}
+          sectionId="additional-projects"
+          showMoreLink={false}
+          trackInScrollSpy={false}
+        />
       </div>
     </>
   );

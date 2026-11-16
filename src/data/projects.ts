@@ -26,6 +26,17 @@ export type Project = {
 
 export const featuredProjects: Project[] = [
   {
+    id: "levne-deskovky",
+    year: "2025",
+    tech: ["React", "TypeScript", "Go", "PostgreSQL", "Redis", "Playwright", "Docker"],
+    links: {
+      github: "https://github.com/Dolenek/DeskovkyLevne",
+      demo: "https://www.deskovkylevne.com"
+    },
+    previewGradient: ["#f9d976", "#b8325f"],
+    previewImage: projectPreviewImages.levneDeskovky
+  },
+  {
     id: "chat-context",
     year: "2026",
     tech: ["Electron", "JavaScript", "Python", "FastAPI", "PostgreSQL", "pgvector", "Docker"],
@@ -47,17 +58,6 @@ export const featuredProjects: Project[] = [
     previewImage: projectPreviewImages.deadlockPatchNotes
   },
   {
-    id: "levne-deskovky",
-    year: "2025",
-    tech: ["React", "TypeScript", "Go", "PostgreSQL", "Redis", "Playwright", "Docker"],
-    links: {
-      github: "https://github.com/Dolenek/DeskovkyLevne",
-      demo: "https://www.deskovkylevne.com"
-    },
-    previewGradient: ["#f9d976", "#b8325f"],
-    previewImage: projectPreviewImages.levneDeskovky
-  },
-  {
     id: "dobry-farmar",
     year: "2026",
     tech: ["C++", "CMake", "Win32", "Ghidra"],
@@ -71,7 +71,7 @@ export const featuredProjects: Project[] = [
   {
     id: "kuchar-v-akci",
     year: "2025",
-    tech: ["React", "TypeScript", "Supabase", "n8n"],
+    tech: ["React", "TypeScript", "PostgreSQL", "n8n"],
     links: {
       github: "https://github.com/Dolenek/KucharVAkci",
       demo: "https://www.receptyvakci.com"
@@ -85,7 +85,7 @@ export const additionalProjects: Project[] = [
   {
     id: "portfolio",
     year: "2025",
-    tech: ["React", "Tailwind CSS", "Framer Motion", "i18next"],
+    tech: ["React", "TypeScript", "Tailwind CSS", "i18next"],
     links: {
       github: "https://github.com/Dolenek/Portfolio-Site"
     },
@@ -95,7 +95,7 @@ export const additionalProjects: Project[] = [
   {
     id: "discord-automation",
     year: "2024",
-    tech: ["C#", "Selenium", ".NET", "WebView2"],
+    tech: ["C#", "WPF", ".NET", "WebView2"],
     links: {
       github: "https://github.com/Dolenek/Projekt-ERDB"
     },

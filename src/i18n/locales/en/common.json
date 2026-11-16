@@ -60,63 +60,57 @@
     "items": {
       "chat-context": {
         "title": "Chat Context",
-        "summary": "A self-hosted web and desktop app for asking an LLM contextual questions over conversation archives, with answers grounded in original messages.",
-        "why": "I built it after my history passed three million messages and keyword search could no longer surface the information or context I needed.",
-        "impact": "A Python FastAPI backend combines hybrid RAG, full-text and vector retrieval, and tool calling. It atomically publishes generations across multiple embedding indexes, while one JavaScript UI runs in Electron and on the authenticated web."
+        "summary": "I built an assistant for my archive of over three million Discord and WhatsApp messages. Ask it “When did we agree to meet?” and it answers with the original messages it used.",
+        "details": "In tool-enabled mode, the model decides whether to search by meaning or look for a specific phrase. It can also retrieve nearby messages if it needs more context."
       },
       "deadlock-patch-notes": {
         "title": "Deadlock Patch Notes",
-        "summary": "A clear archive of Deadlock updates where players can explore hero, item, and ability changes and follow how they evolve over time.",
-        "why": "It was built because official changelogs are spread across many posts and are unnecessarily difficult to compare.",
-        "impact": "The Next.js frontend uses a Go API backed by PostgreSQL read models. A Go pipeline automatically downloads, parses, and deduplicates updates; the API has OpenAPI documentation and the application runs in Docker."
+        "summary": "I built an archive of Deadlock updates where players can see how individual heroes and items have changed over time.",
+        "details": "The importer merges duplicate changes from the official forum and Steam. If the forum is unavailable, it keeps importing from Steam. The archive has a public REST API with OpenAPI documentation."
       },
       "levne-deskovky": {
         "title": "Deskovky Levně",
-        "summary": "A Czech board-game price comparison site that brings together offers from different stores, availability, and price history. It helps people quickly see where to buy a game for the best price and whether a discount is genuinely worthwhile.",
-        "why": "It was built because manually comparing store prices and keeping track of favourite games took too much time.",
-        "impact": "The React and TypeScript frontend communicates with a separate Go API. PostgreSQL stores the catalogue and price history, Redis speeds up repeated requests, and the app uses SEO prerendering, Playwright E2E tests, and Docker deployment."
+        "summary": "I built a Czech price comparison site for over 25,000 board games. It matches listings for the same game even when shops use different names, and shows each shop’s price history.",
+        "details": "I wrote a Go API for the catalogue and search. It draws on over three million price records in PostgreSQL."
       },
       "discord-automation": {
         "title": "Discord Automation",
-        "summary": "Desktop WPF app that embeds Discord via WebView2 and automates command dispatch through DevTools with DOM polling.",
-        "why": "The project came from a need to automate repetitive actions that took too much manual time.",
-        "impact": "Synchronizes cooldowns from bot replies, deduplicates interactive prompts, handles guard/captcha incidents, and provides logs plus a control UI for long-running operation."
+        "summary": "I wrote a C# desktop app to automate repetitive commands for a game bot on Discord.",
+        "details": "The app reads the bot’s replies to find out when each action will be available again and schedules commands accordingly."
       },
       "dobry-farmar": {
         "title": "Dobrý farmář",
-        "summary": "I led the reconstruction of a Czech farming game for Windows. An AI agent analyzed the original program in Ghidra and reconstructed buildable C++ source code.",
-        "why": "I wanted to be able to edit the game's source code and create mods for it.",
-        "impact": "I broke the work into stages, set acceptance criteria, and directed the agent to check its work against the original throughout the project. Tests covered 48 tutorial steps and verified save transfers in both directions."
+        "summary": "I wanted the source code for Dobrý farmář so I could make mods for the game. I split the AI agent’s work into stages, set acceptance criteria for each one, and had it check its progress against the original.",
+        "details": "The agent analysed the original game in Ghidra and reconstructed buildable C++ code. Tests verified 48 tutorial steps and confirmed that a saved game could be transferred in both directions."
       },
       "kuchar-v-akci": {
         "title": "Recepty v Akci",
-        "summary": "A recipe platform built around products currently on sale in supermarket flyers. It helps people plan a lower-cost shop and decide what to cook from it.",
-        "why": "It started with the question of how to simplify shopping and meal planning without reading several flyers and inventing recipes from scratch.",
-        "impact": "The React frontend connects to Supabase and a self-hosted n8n pipeline. Every day it downloads flyers, converts them to images, uses AI agents to extract discounted products, generates recipes, and publishes them without manual intervention."
+        "summary": "I built a recipe site that suggests what to cook with ingredients currently on offer in supermarket flyers.",
+        "details": "An n8n workflow downloads the flyers. One AI agent reads the discounted products from them, and a second uses those products to suggest recipes. The site publishes the recipes automatically."
       },
       "smithing-master-bot": {
         "title": "Bot using PyAutoGUI",
-        "summary": "Desktop automation bot using PyAutoGUI and OpenCV template matching to control an Android emulator.",
-        "why": "I used it as a practical experiment in screen-based automation without direct API access.",
-        "impact": "Detects on-screen templates and automates battles, rewards, and map progression in an Android emulator."
+        "summary": "I experimented with automating a game in an Android emulator using what was on screen, without access to an API.",
+        "details": "OpenCV matches on-screen elements against templates. PyAutoGUI uses those matches to control battles, collect rewards, and move through the map."
       },
       "portfolio": {
         "title": "Personal Portfolio",
-        "summary": "This site, built with React, TypeScript, and Tailwind CSS to present work with a credible engineering-first narrative.",
-        "why": "The goal was to own a space that presents projects in more depth than a standard resume.",
-        "impact": "Separates project and profile content into typed data, with bilingual content, dark mode, and a clear project presentation."
+        "summary": "I built this site to show my projects in more detail than I can fit on a CV.",
+        "details": "I manage the Czech and English copy in i18next. Both versions share the same project data, including technologies, links, and previews."
       },
       "mobile-game-unity": {
         "title": "Mobile Game in Unity",
-        "summary": "Android RPG prototype in Unity with equipment crafting, level progression, and saved player progress.",
-        "why": "I built it as my graduation project to practice a complete game loop from mechanics through an Android build.",
-        "impact": "Delivered a playable Android build with 30 levels, a progression system, equipment inventory, and mobile-screen optimization."
+        "summary": "For my secondary school graduation project, I built a playable Android RPG in Unity with 30 levels.",
+        "details": "I implemented equipment crafting, an inventory, and a save system so players can pick up where they left off."
       }
     },
-    "techLabel": "Stack",
+    "techLabel": "Technologies",
     "actions": {
       "github": "GitHub",
-      "demo": "Live"
+      "demo": "Visit website",
+      "linkLabel": "{{action}} – {{project}}",
+      "previewLabel": "{{project}} project preview",
+      "previewLinkLabel": "{{project}} project preview – {{action}}"
     },
     "moreCta": "Show more projects",
     "morePage": {
