@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
@@ -80,6 +81,8 @@ const toSrcSet = (variants) => {
 };
 
 const createResponsiveImage = async ({ key, slug, sourcePath }) => {
+  // Keep cached previews usable until the source screenshot changes.
+  const version = createHash("sha256").update(await fs.readFile(sourcePath)).digest("hex").slice(0, 12);
   const widths = await resolveVariantWidths(sourcePath, PROJECT_WIDTHS);
   const formats = ["avif", "webp", "jpeg"];
   const variants = {};
@@ -88,7 +91,8 @@ const createResponsiveImage = async ({ key, slug, sourcePath }) => {
     variants[format] = [];
     for (const width of widths) {
       const targetPath = path.join(PUBLIC_OUTPUT_DIR, "projects", `${slug}-${width}.${format}`);
-      variants[format].push(await writeImageVariant({ sourcePath, targetPath, width, format }));
+      const variant = await writeImageVariant({ sourcePath, targetPath, width, format });
+      variants[format].push({ ...variant, path: `${variant.path}?v=${version}` });
     }
   }
 
