@@ -49,17 +49,6 @@ export const featuredProjects: Project[] = [
     previewImage: projectPreviewImages.chatContext
   },
   {
-    id: "deadlock-patch-notes",
-    year: "2026",
-    tech: ["Next.js", "TypeScript", "Go", "PostgreSQL", "OpenAPI", "Docker"],
-    links: {
-      github: "https://github.com/Dolenek/DeadlockPatchNotes",
-      demo: "https://www.deadlockpatchnotes.com"
-    },
-    previewGradient: ["#25364f", "#c27a3d"],
-    previewImage: projectPreviewImages.deadlockPatchNotes
-  },
-  {
     id: "naprodej",
     year: "2026",
     tech: ["React", "TypeScript", "Node.js", "WebRTC", "WebSocket", "Playwright", "Docker"],
@@ -70,6 +59,17 @@ export const featuredProjects: Project[] = [
     previewGradient: ["#164760", "#ffc542"],
     previewImage: projectPreviewImages.naProdej,
     previewAspectRatio: "16 / 10"
+  },
+  {
+    id: "deadlock-patch-notes",
+    year: "2026",
+    tech: ["Next.js", "TypeScript", "Go", "PostgreSQL", "OpenAPI", "Docker"],
+    links: {
+      github: "https://github.com/Dolenek/DeadlockPatchNotes",
+      demo: "https://www.deadlockpatchnotes.com"
+    },
+    previewGradient: ["#25364f", "#c27a3d"],
+    previewImage: projectPreviewImages.deadlockPatchNotes
   },
   {
     id: "dobry-farmar",
