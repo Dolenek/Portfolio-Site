@@ -4,6 +4,7 @@ type ProjectId =
   | "chat-context"
   | "deadlock-patch-notes"
   | "levne-deskovky"
+  | "naprodej"
   | "dobry-farmar"
   | "kuchar-v-akci"
   | "portfolio"
@@ -33,8 +34,9 @@ export const featuredProjects: Project[] = [
       github: "https://github.com/Dolenek/DeskovkyLevne",
       demo: "https://www.deskovkylevne.com"
     },
-    previewGradient: ["#f9d976", "#b8325f"],
-    previewImage: projectPreviewImages.levneDeskovky
+    previewGradient: ["#0b294d", "#00975a"],
+    previewImage: projectPreviewImages.levneDeskovky,
+    previewAspectRatio: "2016 / 1110"
   },
   {
     id: "chat-context",
@@ -56,6 +58,18 @@ export const featuredProjects: Project[] = [
     },
     previewGradient: ["#25364f", "#c27a3d"],
     previewImage: projectPreviewImages.deadlockPatchNotes
+  },
+  {
+    id: "naprodej",
+    year: "2026",
+    tech: ["React", "TypeScript", "Node.js", "WebRTC", "WebSocket", "Playwright", "Docker"],
+    links: {
+      github: "https://github.com/Dolenek/NaProdej",
+      demo: "https://naprodej.jakubdolenek.xyz"
+    },
+    previewGradient: ["#164760", "#ffc542"],
+    previewImage: projectPreviewImages.naProdej,
+    previewAspectRatio: "16 / 10"
   },
   {
     id: "dobry-farmar",

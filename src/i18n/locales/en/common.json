@@ -70,13 +70,18 @@
       },
       "levne-deskovky": {
         "title": "Deskovky Levně",
-        "summary": "I built a Czech price comparison site for over 25,000 board games. It matches listings for the same game even when shops use different names, and shows each shop’s price history.",
-        "details": "I wrote a Go API for the catalogue and search. It draws on over three million price records in PostgreSQL."
+        "summary": "I built a site that compares prices for over 38,000 board games and accessories across Czech online shops. Players can pick a language edition and see how each shop’s price has changed over time.",
+        "details": "I redesigned the PostgreSQL data model to use 70% less storage while keeping all 8.27 million price checks."
       },
       "discord-automation": {
         "title": "Discord Automation",
         "summary": "I wrote a C# desktop app to automate repetitive commands for a game bot on Discord.",
         "details": "The app reads the bot’s replies to find out when each action will be available again and schedules commands accordingly."
+      },
+      "naprodej": {
+        "title": "NaProdej",
+        "summary": "I built an unofficial browser version of the card game For Sale for 3 to 6 players. You bid on properties with friends or bots, then try to sell them for the best price.",
+        "details": "The host’s browser runs the game. Other players connect directly over WebRTC. If a player’s direct connection drops, the server relays their moves over WebSocket."
       },
       "dobry-farmar": {
         "title": "Dobrý farmář",

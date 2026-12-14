@@ -70,13 +70,18 @@
       },
       "levne-deskovky": {
         "title": "Deskovky Levně",
-        "summary": "Postavil jsem český srovnávač cen pro více než 25 000 deskových her. Páruje nabídky téže hry, i když ji obchody uvádějí pod různými názvy, a ukazuje historii cen u jednotlivých prodejců.",
-        "details": "Pro katalog a vyhledávání jsem napsal API v Go. Pracuje s více než třemi miliony cenových záznamů v PostgreSQL."
+        "summary": "Postavil jsem srovnávač cen pro více než 38 000 deskových her a doplňků v českých e-shopech. Hráči si vyberou jazykové vydání a u každého obchodu vidí, jak se cena měnila v čase.",
+        "details": "Upravil jsem datový model v PostgreSQL tak, aby zabíral o 70 % méně místa. Zachoval jsem přitom všech 8,27 milionu kontrol cen."
       },
       "discord-automation": {
         "title": "Automatizace pro Discord",
         "summary": "Napsal jsem desktopovou aplikaci v C#, která automatizuje opakované příkazy pro herního bota na Discordu.",
         "details": "Aplikace čte z odpovědí bota, kdy bude která akce znovu dostupná, a podle toho naplánuje další příkazy."
+      },
+      "naprodej": {
+        "title": "NaProdej",
+        "summary": "Vytvořil jsem neoficiální webovou verzi karetní hry For Sale pro 3 až 6 hráčů. S přáteli nebo proti botům dražíte nemovitosti a pak se je snažíte co nejvýhodněji prodat.",
+        "details": "Partii řídí prohlížeč hostitele. Ostatní hráči se k němu připojují přímo přes WebRTC. Když někomu spojení vypadne, jeho tahy začne přenášet server přes WebSocket."
       },
       "dobry-farmar": {
         "title": "Dobrý farmář",

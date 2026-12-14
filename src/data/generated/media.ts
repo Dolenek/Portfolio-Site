@@ -45,18 +45,34 @@ export const projectPreviewImages = {
     ]
   },
   levneDeskovky: {
-    src: "/assets/generated/projects/levne-deskovky-1200.jpeg",
-    width: 1200,
-    height: 775,
+    src: "/assets/generated/projects/levne-deskovky-1600.jpeg",
+    width: 1600,
+    height: 881,
     sizes: "(max-width: 900px) calc(100vw - 2rem), 720px",
     sources: [
       {
         type: "image/avif",
-        srcSet: "/assets/generated/projects/levne-deskovky-480.avif 480w, /assets/generated/projects/levne-deskovky-800.avif 800w, /assets/generated/projects/levne-deskovky-1200.avif 1200w"
+        srcSet: "/assets/generated/projects/levne-deskovky-480.avif 480w, /assets/generated/projects/levne-deskovky-800.avif 800w, /assets/generated/projects/levne-deskovky-1200.avif 1200w, /assets/generated/projects/levne-deskovky-1600.avif 1600w"
       },
       {
         type: "image/webp",
-        srcSet: "/assets/generated/projects/levne-deskovky-480.webp 480w, /assets/generated/projects/levne-deskovky-800.webp 800w, /assets/generated/projects/levne-deskovky-1200.webp 1200w"
+        srcSet: "/assets/generated/projects/levne-deskovky-480.webp 480w, /assets/generated/projects/levne-deskovky-800.webp 800w, /assets/generated/projects/levne-deskovky-1200.webp 1200w, /assets/generated/projects/levne-deskovky-1600.webp 1600w"
+      }
+    ]
+  },
+  naProdej: {
+    src: "/assets/generated/projects/naprodej-1200.jpeg",
+    width: 1200,
+    height: 750,
+    sizes: "(max-width: 900px) calc(100vw - 2rem), 720px",
+    sources: [
+      {
+        type: "image/avif",
+        srcSet: "/assets/generated/projects/naprodej-480.avif 480w, /assets/generated/projects/naprodej-800.avif 800w, /assets/generated/projects/naprodej-1200.avif 1200w"
+      },
+      {
+        type: "image/webp",
+        srcSet: "/assets/generated/projects/naprodej-480.webp 480w, /assets/generated/projects/naprodej-800.webp 800w, /assets/generated/projects/naprodej-1200.webp 1200w"
       }
     ]
   },

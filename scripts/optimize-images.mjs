@@ -14,6 +14,7 @@ const projectImages = [
   ["chatContext", "chat-context", "chat-context.png"],
   ["deadlockPatchNotes", "deadlock-patch-notes", "deadlock-patch-notes.png"],
   ["levneDeskovky", "levne-deskovky", "levne-deskovky.png"],
+  ["naProdej", "naprodej", "naprodej.webp"],
   ["dobryFarmar", "dobry-farmar", "dobry-farmar.webp"],
   ["kucharVAkci", "kuchar-v-akci", "kuchar-v-akci.png"],
   ["portfolio", "portfolio", "portfolio.png"],
