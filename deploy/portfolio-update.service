@@ -1,0 +1,17 @@
+[Unit]
+Description=Publish the latest successful portfolio build
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=portfolio-deploy
+StateDirectory=portfolio-site
+StateDirectoryMode=0755
+ExecStart=/usr/local/bin/portfolio-update
+TimeoutStartSec=120
+Environment=GIT_TERMINAL_PROMPT=0
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
