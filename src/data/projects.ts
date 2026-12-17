@@ -88,7 +88,7 @@ export const featuredProjects: Project[] = [
     tech: ["React", "TypeScript", "PostgreSQL", "n8n"],
     links: {
       github: "https://github.com/Dolenek/KucharVAkci",
-      demo: "https://www.receptyvakci.com"
+      demo: "https://receptyvakci.jakubdolenek.xyz/"
     },
     previewGradient: ["#b9f6a5", "#1d4c3a"],
     previewImage: projectPreviewImages.kucharVAkci
