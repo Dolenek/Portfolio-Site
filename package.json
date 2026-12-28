@@ -11,7 +11,9 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc -b",
     "test:static": "node --test tools/static.test.mjs",
-    "test:browser": "node tools/browser.mjs"
+    "test:browser": "node tools/browser.mjs",
+    "test:visual": "node tools/visual.mjs",
+    "benchmark": "node tools/benchmark.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",
