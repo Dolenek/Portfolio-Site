@@ -31,6 +31,12 @@ staging=$(mktemp -d)
 trap 'rm -rf -- "$staging"' EXIT
 git --git-dir=builds.git archive FETCH_HEAD | tar -xf - -C "$staging"
 test -s "$staging/index.html"
+# A rollback to a release of the former SPA only has an index.
+if grep -q 'data-version=' "$staging/index.html"; then
+  for file in about.html projects.html cs/index.html cs/about.html cs/projects.html sitemap.xml; do
+    test -s "$staging/$file"
+  done
+fi
 test -s "$staging/revision.txt"
 test -d "$staging/assets"
 rsync -rt --delete "$staging/" "$slot/"

@@ -27,6 +27,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - run: npm run test:static
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run test:browser
+        env:
+          BROWSER: chromium
       - uses: actions/upload-artifact@v7
         with:
           name: portfolio
@@ -52,7 +57,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test -s index.html
+          for file in index.html about.html projects.html cs/index.html cs/about.html cs/projects.html sitemap.xml; do
+            test -s "$file"
+          done
           git init -q -b deploy
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
           refs=$(git ls-remote --heads origin main deploy)
