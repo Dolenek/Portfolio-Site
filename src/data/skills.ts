@@ -58,7 +58,7 @@ export const skillHighlights: SkillHighlight[] = [
     id: "linux",
     initial: "LX",
     accent: "from-zinc-800/80 via-slate-800/60 to-neutral-900/80",
-    iconSrc: "/skills/linux.svg"
+    iconSrc: skillImages.linux
   },
   {
     id: "ai-assisted-engineering",

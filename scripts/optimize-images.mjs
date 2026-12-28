@@ -8,8 +8,14 @@ const SOURCE_DIR = path.join(ROOT_DIR, "assets/source");
 const PUBLIC_OUTPUT_DIR = path.join(ROOT_DIR, "public/assets/generated");
 const MANIFEST_PATH = path.join(ROOT_DIR, "src/data/generated/media.ts");
 
-const PROJECT_WIDTHS = [480, 800, 1200, 1600];
-const PROJECT_SIZES = "(max-width: 900px) calc(100vw - 2rem), 720px";
+const PROJECT_WIDTHS = [384, 480, 640, 800, 1080, 1200, 1280, 1600];
+const PROJECT_SIZES = [
+  "(max-width: 400px) calc(100vw - 2rem)",
+  "(max-width: 768px) 92vw",
+  "(max-width: 900px) 90vw",
+  "(max-width: 1180px) 43vw",
+  "min(44vw, 704px)"
+].join(", ");
 
 const projectImages = [
   ["chatContext", "chat-context", "chat-context.png"],
@@ -81,8 +87,8 @@ const toSrcSet = (variants) => {
 };
 
 const createResponsiveImage = async ({ key, slug, sourcePath }) => {
-  // Keep cached previews usable until the source screenshot changes.
-  const version = createHash("sha256").update(await fs.readFile(sourcePath)).digest("hex").slice(0, 12);
+  // A new encoder or recipe can change the bytes even with the same source.
+  const digest = createHash("sha256");
   const widths = await resolveVariantWidths(sourcePath, PROJECT_WIDTHS);
   const formats = ["avif", "webp", "jpeg"];
   const variants = {};
@@ -92,15 +98,19 @@ const createResponsiveImage = async ({ key, slug, sourcePath }) => {
     for (const width of widths) {
       const targetPath = path.join(PUBLIC_OUTPUT_DIR, "projects", `${slug}-${width}.${format}`);
       const variant = await writeImageVariant({ sourcePath, targetPath, width, format });
-      variants[format].push({ ...variant, path: `${variant.path}?v=${version}` });
+      digest.update(await fs.readFile(targetPath));
+      variants[format].push(variant);
     }
   }
 
+  const version = digest.digest("hex").slice(0, 12);
+  for (const variant of Object.values(variants).flat()) variant.path += "?v=" + version;
   const fallback = variants.jpeg.at(-1);
   return {
     key,
     image: {
       src: fallback.path,
+      srcSet: toSrcSet(variants.jpeg),
       width: fallback.width,
       height: fallback.height,
       sizes: PROJECT_SIZES,
@@ -129,6 +139,7 @@ const writeManifest = async ({ projectPreviewImages, siteImages, skillImages }) 
 
 export type ResponsiveImage = {
   src: string;
+  srcSet: string;
   width: number;
   height: number;
   sizes: string;
@@ -189,6 +200,12 @@ const buildSiteImages = async () => {
 
 const buildSkillImages = async () => {
   return {
+    linux: await writeFixedImage({
+      sourcePath: path.join(SOURCE_DIR, "skills/linux.svg"),
+      targetPath: path.join(PUBLIC_OUTPUT_DIR, "skills/linux-120.webp"),
+      width: 120,
+      format: "webp"
+    }),
     aiAssistedEngineering: await writeFixedImage({
       sourcePath: path.join(SOURCE_DIR, "skills/ai-assisted-engineering.png"),
       targetPath: path.join(PUBLIC_OUTPUT_DIR, "skills/ai-assisted-engineering-96.webp"),
