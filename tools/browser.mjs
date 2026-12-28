@@ -168,6 +168,16 @@ async function narrowScreen(browser) {
   await page.goto("/about?lang=cs");
   await page.goto("/?lang=cs#contact");
   await page.waitForFunction(emailInView, undefined, { timeout: 5000 });
+  await page.locator('[data-nav="contact"][aria-current]:visible').waitFor();
+  await page.locator("[data-language]").click();
+  await at(page, "/", "en");
+  assert.equal(new URL(page.url()).hash, "#contact");
+  await page.waitForFunction(emailInView, undefined, { timeout: 5000 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('[data-nav="home"][aria-current]:visible').waitFor();
+  await page.locator("[data-language]").click();
+  await at(page, "/", "cs");
+  assert.equal(await page.evaluate(() => scrollY), 0);
   await page.close();
 }
 

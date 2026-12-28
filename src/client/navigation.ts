@@ -199,7 +199,10 @@ export function startNavigation() {
     if (link.hasAttribute("data-language")) {
       const current = new URL(location.href);
       current.searchParams.set("lang", lang);
-      void go(current, path, lang, "replace", scrollY);
+      // Cards above Contact can wrap differently in the other language.
+      // Respect the current scroll position if the visitor left the anchor.
+      const atContact = current.hash === "#contact" && document.querySelector('[data-nav="contact"][aria-current]');
+      void go(current, path, lang, "replace", atContact ? undefined : scrollY);
     } else {
       void go(to, to.pathname, lang, "push");
     }
