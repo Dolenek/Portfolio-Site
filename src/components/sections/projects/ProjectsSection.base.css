@@ -91,7 +91,7 @@ html.dark .projects-river__subtitle {
   width: min(1500px, calc(100vw - 2 * var(--projects-river-gutter)));
   border-radius: 8px;
   content-visibility: auto;
-  contain-intrinsic-size: 1px 520px;
+  contain-intrinsic-block-size: auto 400px;
 }
 
 .projects-river__card--reversed {

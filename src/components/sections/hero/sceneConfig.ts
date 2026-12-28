@@ -4,8 +4,6 @@ export type StarConfig = {
   size: number;
   travelDuration: number;
   travelDelay: number;
-  twinkleDuration: number;
-  twinkleDelay: number;
   distance: number;
   opacity: number;
   verticalShift: number;
@@ -58,8 +56,6 @@ export const createHeroStarField = (count: number): StarConfig[] => {
     const size = 1 + Math.round(pseudoRandom(base + 23) * 2);
     const travelDuration = 26 + pseudoRandom(base + 31) * 26;
     const travelDelay = -pseudoRandom(base + 37) * travelDuration;
-    const twinkleDuration = 3.2 + pseudoRandom(base + 41) * 3.4;
-    const twinkleDelay = pseudoRandom(base + 47) * 6.5;
     const distance = 160 + pseudoRandom(base + 53) * 90 + startOffset * 0.4;
     const opacity = 0.4 + pseudoRandom(base + 59) * 0.4;
     const verticalShift = (pseudoRandom(base + 67) - 0.5) * 16;
@@ -70,8 +66,6 @@ export const createHeroStarField = (count: number): StarConfig[] => {
       size,
       travelDuration,
       travelDelay,
-      twinkleDuration,
-      twinkleDelay,
       distance,
       opacity,
       verticalShift

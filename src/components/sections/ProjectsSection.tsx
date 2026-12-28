@@ -1,37 +1,35 @@
-import { memo } from "react";
 import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { PageLink } from "../common/PageLink";
 
 import { featuredProjects, type Project } from "../../data/projects";
 import { ProjectCard, type ProjectCopy } from "./projects/ProjectCard";
-import "./projects/ProjectsSection.base.css";
-import "./projects/ProjectsSection.responsive.css";
 
 type ProjectCopyMap = Record<Project["id"], ProjectCopy>;
 
 type ProjectsSectionProps = {
   alignOffset?: number;
   headingKey?: string;
-  introKey?: string;
+  primary?: boolean;
   items?: Project[];
   sectionId?: string;
   showMoreLink?: boolean;
   trackInScrollSpy?: boolean;
 };
 
-const ProjectsSectionComponent = ({
+export function ProjectsSection({
   alignOffset = 0,
   headingKey = "projects.heading",
-  introKey,
+  primary = false,
   items = featuredProjects,
   sectionId = "projects",
   showMoreLink = true,
   trackInScrollSpy = true
-}: ProjectsSectionProps) => {
+}: ProjectsSectionProps) {
   const { t } = useTranslation();
   const projectCopy = t("projects.items", { returnObjects: true }) as ProjectCopyMap;
   const techLabel = t("projects.techLabel");
+  const Heading = primary ? "h1" : "h2";
   const headingId = `${sectionId}-heading`;
 
   return (
@@ -42,8 +40,7 @@ const ProjectsSectionComponent = ({
       aria-labelledby={headingId}
     >
       <header className="projects-river__header">
-        <h2 id={headingId} className="projects-river__title">{t(headingKey)}</h2>
-        {introKey ? <p className="projects-river__subtitle">{t(introKey)}</p> : null}
+        <Heading id={headingId} className="projects-river__title">{t(headingKey)}</Heading>
       </header>
 
       <ol className="projects-river__list">
@@ -51,6 +48,7 @@ const ProjectsSectionComponent = ({
           <ProjectCard
             key={project.id}
             project={project}
+            priority={primary && index === 0}
             copy={projectCopy[project.id]}
             align={(index + alignOffset) % 2 === 0 ? "left" : "right"}
             techLabel={techLabel}
@@ -60,14 +58,12 @@ const ProjectsSectionComponent = ({
 
       {showMoreLink ? (
         <div className="projects-river__more">
-          <Link to="/projects" className="projects-river__more-link">
+          <PageLink to="/projects" className="projects-river__more-link">
             <span>{t("projects.moreCta")}</span>
             <ArrowRight className="projects-river__more-icon" />
-          </Link>
+          </PageLink>
         </div>
       ) : null}
     </section>
   );
-};
-
-export const ProjectsSection = memo(ProjectsSectionComponent);
+}

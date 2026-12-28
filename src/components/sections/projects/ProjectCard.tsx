@@ -15,6 +15,7 @@ type ProjectCardProps = {
   copy: ProjectCopy;
   align: "left" | "right";
   techLabel: string;
+  priority: boolean;
 };
 
 type ProjectTitleProps = {
@@ -22,8 +23,9 @@ type ProjectTitleProps = {
   projectTitle: string;
 };
 
-const ProjectMedia = ({ project, projectTitle }: ProjectTitleProps) => {
+const ProjectMedia = ({ project, projectTitle, priority }: ProjectTitleProps & { priority: boolean }) => {
   const { t } = useTranslation();
+  const sizes = (priority ? "" : "auto, ") + project.previewImage?.sizes;
   const previewStyle = project.previewImage
     ? { aspectRatio: project.previewAspectRatio }
     : ({
@@ -39,14 +41,17 @@ const ProjectMedia = ({ project, projectTitle }: ProjectTitleProps) => {
           key={source.type}
           type={source.type}
           srcSet={source.srcSet}
-          sizes={project.previewImage?.sizes}
+          sizes={sizes}
         />
       ))}
       <img
         src={project.previewImage.src}
         alt={t("projects.actions.previewLabel", { project: projectTitle })}
         className="projects-river__media-image"
-        loading="lazy"
+        sizes={sizes}
+        srcSet={project.previewImage.srcSet}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "low"}
         decoding="async"
         width={project.previewImage.width}
         height={project.previewImage.height}
@@ -131,7 +136,8 @@ export const ProjectCard = ({
   project,
   copy,
   align,
-  techLabel
+  techLabel,
+  priority
 }: ProjectCardProps) => {
   const projectTitle = copy.title;
 
@@ -147,7 +153,7 @@ export const ProjectCard = ({
           "projects-river__card--reversed": align === "right"
         })}
       >
-        <ProjectMedia project={project} projectTitle={projectTitle} />
+        <ProjectMedia priority={priority} project={project} projectTitle={projectTitle} />
 
         <div className="projects-river__content">
           <div className="projects-river__copy">

@@ -1,15 +1,9 @@
-import { memo, useRef } from "react";
 import { ArrowRight, Github } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 
 import { profile } from "../../data/profile";
-import { useElementVisibility } from "../../hooks/useElementVisibility";
-import { useTheme } from "../../providers/useTheme";
+import { PageLink } from "../common/PageLink";
 import { HeroBackdrop } from "./hero/HeroBackdrop";
-import { useHeroPerformanceProfile } from "./hero/useHeroPerformanceProfile";
-import "./hero/HeroBackdrop.css";
-import "./hero/HeroSection.css";
 
 type HeroHeadline = {
   lead: string;
@@ -17,32 +11,19 @@ type HeroHeadline = {
   trail: string;
 };
 
-const HeroSectionComponent = () => {
-  const sectionRef = useRef<HTMLElement | null>(null);
+export function HeroSection() {
   const { t } = useTranslation();
-  const { theme } = useTheme();
-  const { clouds, stars, reduceVisualEffects, disableTwinkle } = useHeroPerformanceProfile();
-  const isHeroVisible = useElementVisibility(sectionRef, { rootMargin: "160px 0px" });
-
   const headline = t("hero.headline", { returnObjects: true }) as HeroHeadline;
   const intro = t("hero.intro");
   const hasHeadlineTrail = headline.trail.trim().length > 0;
 
   return (
     <section
-      ref={sectionRef}
       id="home"
       data-section="hero"
       className="hero-section relative isolate -mt-16 min-h-[78vh] overflow-hidden pb-24 pt-16 font-mono sm:-mt-20 sm:pb-32 sm:pt-20"
     >
-      <HeroBackdrop
-        theme={theme}
-        clouds={clouds}
-        stars={stars}
-        reduceVisualEffects={reduceVisualEffects}
-        disableTwinkle={disableTwinkle}
-        pauseAnimations={!isHeroVisible}
-      />
+      <HeroBackdrop />
 
       <div className="container-xl relative z-10 flex min-h-[calc(78vh-4rem)] items-center">
         <div className="hero-intro max-w-3xl">
@@ -69,15 +50,13 @@ const HeroSectionComponent = () => {
             <span className="hero-link-divider" aria-hidden="true">
               |
             </span>
-            <Link className="hero-social-link" to="/about">
+            <PageLink className="hero-social-link" to="/about">
               {t("hero.links.about")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            </PageLink>
           </div>
         </div>
       </div>
     </section>
   );
-};
-
-export const HeroSection = memo(HeroSectionComponent);
+}

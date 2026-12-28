@@ -1,58 +1,34 @@
-import { HERO_MOUNTAIN_LAYERS, HERO_MOUNTAIN_PALETTE, type MountainVariant } from "./sceneConfig";
+import type { CSSProperties } from "react";
+import { HERO_MOUNTAIN_LAYERS, HERO_MOUNTAIN_PALETTE } from "./sceneConfig";
 
-type HeroMountainsSvgProps = {
-  variant: MountainVariant;
-};
+const { day, night } = HERO_MOUNTAIN_PALETTE;
 
-export const HeroMountainsSvg = ({ variant }: HeroMountainsSvgProps) => {
-  const palette = HERO_MOUNTAIN_PALETTE[variant];
-
+export function HeroMountainsSvg() {
   return (
-    <svg
-      className="hero-mountain-svg"
-      viewBox="0 0 1440 400"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
+    <svg className="hero-mountain-svg" viewBox="0 0 1440 400" preserveAspectRatio="none">
       <defs>
-        {HERO_MOUNTAIN_LAYERS.map((layer) => {
-          const gradient = palette[layer.key];
-
-          return (
-            <linearGradient
-              key={`${variant}-${layer.key}-gradient`}
-              id={`hero-mountain-${variant}-${layer.key}`}
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="1"
-            >
-              {gradient.stops.map((stop) => (
-                <stop
-                  key={`${variant}-${layer.key}-${stop.offset}`}
-                  offset={stop.offset}
-                  stopColor={stop.color}
-                  stopOpacity={stop.opacity ?? 1}
-                />
-              ))}
-            </linearGradient>
-          );
-        })}
+        {HERO_MOUNTAIN_LAYERS.map(({ key }) => (
+          <linearGradient key={key} id={key} x1="0" y1="0" x2="0" y2="1">
+            {day[key].stops.map(({ color, offset }, i) => (
+              <stop
+                key={offset}
+                offset={offset}
+                stopColor={color}
+                style={{ "--night": night[key].stops[i].color } as CSSProperties}
+              />
+            ))}
+          </linearGradient>
+        ))}
       </defs>
-
-      {HERO_MOUNTAIN_LAYERS.map((layer) => {
-        const gradient = palette[layer.key];
-
-        return (
-          <path
-            key={`${variant}-${layer.key}`}
-            d={layer.d}
-            fill={`url(#hero-mountain-${variant}-${layer.key})`}
-            opacity={gradient.opacity ?? 1}
-            className={`hero-mountain-path hero-mountain-path--${layer.key}`}
-          />
-        );
-      })}
+      {HERO_MOUNTAIN_LAYERS.map(({ key, d }) => (
+        <path
+          key={key}
+          d={d}
+          fill={`url(#${key})`}
+          opacity={day[key].opacity}
+          style={{ "--night": night[key].opacity ?? 1 } as CSSProperties}
+        />
+      ))}
     </svg>
   );
-};
+}

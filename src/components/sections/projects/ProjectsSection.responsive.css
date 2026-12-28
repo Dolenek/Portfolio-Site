@@ -9,6 +9,7 @@
   .projects-river__card--reversed {
     grid-template-columns: 1fr;
     width: min(820px, 100%);
+    contain-intrinsic-block-size: auto 780px;
   }
 
   .projects-river__card--reversed .projects-river__media {
@@ -37,6 +38,7 @@
 
   .projects-river__card {
     border-radius: 8px;
+    contain-intrinsic-block-size: auto 710px;
   }
 
   .projects-river__media {
@@ -50,4 +52,33 @@
   .projects-river__more-link {
     width: 100%;
   }
+}
+
+/* A soft navigation to the top can postpone the parts that start below
+   the viewport for one frame. Reserve space to keep the scrollbar stable. */
+@media (max-height: 900px) {
+  [data-arriving] #home + .projects-section-band .projects-river,
+  [data-arriving] #additional-projects {
+    content-visibility: hidden;
+    contain-intrinsic-block-size: 180rem;
+  }
+
+  [data-arriving] #skills,
+  [data-arriving] #contact {
+    content-visibility: hidden;
+  }
+}
+
+@media (max-height: 900px) and (max-width: 900px) {
+  [data-arriving] #home + .projects-section-band .projects-river {
+    contain-intrinsic-block-size: 280rem;
+  }
+}
+
+@media (max-height: 850px) and (max-width: 640px) {
+  [data-arriving] .projects-river__node:not(:first-child) .projects-river__card {
+    content-visibility: hidden;
+  }
+
+  [data-arriving] .hero-stars { display: none; }
 }

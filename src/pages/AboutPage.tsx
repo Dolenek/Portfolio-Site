@@ -1,13 +1,9 @@
-import { Fragment, useMemo } from "react";
-
+import { Fragment } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
 
+import { PageLink } from "../components/common/PageLink";
 import { RevealOnView } from "../components/common/RevealOnView";
-import { Seo } from "../components/common/Seo";
-import { siteMeta } from "../data/siteMeta";
-import { buildLocalizedUrl, resolveLocale } from "../utils/seo";
 
 type TimelineItem = {
   id: string;
@@ -31,66 +27,8 @@ const ABOUT_PROJECTS_LINK_CLASS_NAME = [
 ].join(" ");
 
 export const AboutPage = () => {
-  const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
+  const { t } = useTranslation();
   const timeline = t("about.timeline", { returnObjects: true }) as TimelineItem[];
-  const structuredData = useMemo(() => {
-    const locale = resolveLocale(i18n.resolvedLanguage ?? i18n.language);
-    const localeConfig = siteMeta.locales[locale];
-    const homepageUrl = buildLocalizedUrl("/", locale);
-    const aboutUrl = buildLocalizedUrl("/about", locale);
-
-    return [
-      {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        url: aboutUrl,
-        name: t("seo.about.title"),
-        description: t("seo.about.description"),
-        inLanguage: localeConfig.hrefLang,
-        isPartOf: {
-          "@type": "WebSite",
-          url: homepageUrl,
-          name: t("seo.siteName")
-        },
-        breadcrumb: {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            {
-              "@type": "ListItem",
-              position: 1,
-              name: t("seo.home.breadcrumb"),
-              item: homepageUrl
-            },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: t("seo.about.breadcrumb"),
-              item: aboutUrl
-            }
-          ]
-        }
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: t("seo.home.breadcrumb"),
-            item: homepageUrl
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: t("seo.about.breadcrumb"),
-            item: aboutUrl
-          }
-        ]
-      }
-    ];
-  }, [i18n.language, i18n.resolvedLanguage, t]);
 
   const renderDivider = (labelKey: string) => (
     <div className="flex items-center gap-3 px-1 text-base sm:text-lg">
@@ -104,36 +42,29 @@ export const AboutPage = () => {
 
   return (
     <>
-      <Seo
-        titleKey="seo.about.title"
-        descriptionKey="seo.about.description"
-        path="/about"
-        structuredData={structuredData}
-      />
-
       <div className="container-xl pb-24 pt-12 sm:pt-16">
-        <button
-          onClick={() => navigate("/", { state: { scrollTo: "hero" } })}
+        <PageLink
+          to="/"
           className="group mb-8 inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-slate-800/70 dark:bg-slate-900/80 dark:text-slate-200"
         >
           <ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-1" />
           {t("about.backCta")}
-        </button>
+        </PageLink>
 
-        <RevealOnView as="section" className="max-w-3xl space-y-6">
+        <section className="hero-reveal max-w-3xl space-y-6">
           <h1 className="text-4xl font-semibold text-slate-900 dark:text-white">{t("about.title")}</h1>
           <p className="whitespace-pre-line text-lg text-slate-600 dark:text-slate-300">
             <Trans
               i18nKey="about.intro"
               components={{
                 highlight: <span className={ABOUT_HIGHLIGHT_CLASS_NAME} />,
-                projectsLink: <Link className={ABOUT_PROJECTS_LINK_CLASS_NAME} to="/projects" />
+                projectsLink: <PageLink className={ABOUT_PROJECTS_LINK_CLASS_NAME} to="/projects" />
               }}
             />
           </p>
-        </RevealOnView>
+        </section>
 
-        <RevealOnView as="section" className="mt-16" disableOnMobile rootMargin="-120px 0px">
+        <RevealOnView as="section" className="mt-16" disableOnMobile data-timeline="">
           <h2 className="sr-only">{t("about.timelineHeading")}</h2>
           <div className="mt-8 space-y-6">
             {timeline.map((item, index) => (
