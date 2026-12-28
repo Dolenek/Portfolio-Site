@@ -1,32 +1,18 @@
 # Overview
 
-This repository contains a React + TypeScript portfolio site built with Vite.
-It presents selected projects, skills, experience, and contact actions for the portfolio owner.
+The portfolio presents Jakub Dolének's work in English and Czech. It consists of three public routes with two complete HTML variants each.
 
-## Capabilities
-- Home page with section navigation for `hero`, `projects`, `skills`, and `contact`.
-- `/projects` route for additional non-featured project work.
-- `/about` route with experience and education timeline content.
-- Light/dark theme with persisted preference.
-- English and Czech localization with URL synchronization.
-- Route-aware SEO metadata and JSON-LD.
+| Path | Content |
+| --- | --- |
+| `/` | Intro, six featured projects, eight skills and contact options |
+| `/projects` | Featured and additional projects, with ten cards in total |
+| `/about` | Intro and experience and education timeline |
+| `/#contact` | Contact section on the home page |
 
-## Routes
-- `/` - home sections.
-- `/projects` - additional project archive.
-- `/about` - profile timeline.
-- Unknown routes redirect to `/`.
+The header shows a terminal-style prompt, primary navigation, a language switch and a theme switch. The mobile menu uses native `details` and `summary`. A skip link moves keyboard focus to the main content.
 
-## Stack
-- React 19
-- TypeScript 5
-- Vite 7
-- Tailwind CSS 3 with section CSS
-- Framer Motion
-- react-router-dom 7
-- react-i18next with i18next-browser-languagedetector
+Vite, TypeScript, React, React DOM, Lucide, Tailwind and i18next generate the site at build time. The server serves files. Navigation, language links, the email address, external links and the full page content remain available when scripting is disabled.
 
-## Source References
-- App structure and provider ownership: [Architecture](architecture.md).
-- Section behavior and content ownership: [Sections and Content](sections-and-content.md).
-- Locale, theme, and SEO behavior: [i18n, Theme, and SEO](i18n-theme-seo.md).
+- [Architecture](architecture.md) covers the build and browser code.
+- [Sections and content](sections-and-content.md) lists the sources of the copy, projects and timeline.
+- [Development setup](development-setup.md) explains how to run and test the site.

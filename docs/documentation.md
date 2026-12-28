@@ -5,10 +5,10 @@
 ## Start Here
 - [Overview](overview.md) - product scope, capabilities, routes, and stack.
 - [Development Setup](development-setup.md) - local scripts, build checks, and Docker entry points.
-- [Architecture](architecture.md) - app composition, routing shell, providers, and source boundaries.
+- [Architecture](architecture.md) - build stages, navigation, browser controls and source boundaries.
 - [Sections and Content](sections-and-content.md) - home sections, route content, and content update locations.
 - [i18n, Theme, and SEO](i18n-theme-seo.md) - locale behavior, theme persistence, metadata, and crawl files.
-- [Performance and Memory](performance-and-memory.md) - rendering constraints for hero and deferred sections.
+- [Performance and Memory](performance-and-memory.md) - runtime budgets, image generation and benchmark procedure.
 - [Documentation Governance](documentation-governance.md) - documentation rules and impact-review routing.
 
 ## Canonical Source Rule

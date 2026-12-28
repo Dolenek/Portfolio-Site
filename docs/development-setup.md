@@ -1,35 +1,59 @@
-# Development Setup
+# Development setup
 
-## Prerequisites
-- Node.js 20+
-- npm 10+
-- Docker and Docker Compose for container deployment
+## Local development
 
-## Local Development
-```bash
-npm install
+Use Node.js 22.12 or later in the 22.x series and npm for parity with CI and Docker. The build also works with Node 24 on Windows. Run all commands from the repository root. Reinstall dependencies when switching between Windows and Linux.
+
+```sh
+npm ci
 npm run dev
 ```
 
-The Vite dev server runs at `http://localhost:5173` by default.
+Vite serves `http://localhost:5173` by default. Check all three routes in both languages with `?lang=en` and `?lang=cs`. Reload after editing build-time data or template code.
 
-## Scripts
-- `npm run dev` starts the Vite dev server.
-- `npm run images:optimize` regenerates served image variants from `assets/source/`.
-- `npm run lint` runs ESLint with zero warnings allowed.
-- `npm run typecheck` runs TypeScript without emitting files.
-- `npm run build` runs TypeScript project build and Vite production build.
-- `npm run preview` serves the production build locally.
+## Production build
 
-## Deployment Entry Points
-- Docker frontend image: `deploy/frontend.Dockerfile`.
-- Compose stack: `deploy/docker-compose.yml`.
-- Nginx config: `deploy/frontend-nginx.conf`.
-
-## Docker Run
-```bash
-cd deploy
-docker compose up --build
+```sh
+npm run lint
+npm run build
+npm run test:static
+npm run preview
 ```
 
-The frontend service is exposed on `http://localhost:8081`.
+- `npm run typecheck` runs both TypeScript projects and is part of `build`.
+- `build` compiles the browser assets and the static renderer, then writes the six documents and sitemap. Publish only `dist/`. The renderer in `dist-ssr/` stays on the build machine.
+- `test:static` checks translation structure, localized content, SEO, image references, sitemap entries and transfer budgets against `dist/`.
+- `preview` serves those files through the route and locale middleware. A generic file server does not implement that mapping.
+- `npm run images:optimize` regenerates the tracked media files and TypeScript manifest. Run it before building if the image sources or encoder settings change.
+
+## Browser tests
+
+```sh
+npx playwright install --with-deps chromium firefox webkit
+npm run test:browser
+```
+
+The tests start a preview server on loopback and exercise Chromium, Firefox and WebKit. They cover keyboard navigation, the mobile menu, narrow phones, theme and language persistence, route metadata, history, deep links, clipboard feedback, limited storage, reduced motion and disabled JavaScript. They also simulate a delayed route response and a deployment during a visit.
+
+Set `BROWSER=chromium` to run one engine or `BASE_URL` to target a running local server. On a machine with browser libraries already installed, `npx playwright install` can be used without `--with-deps`. See [performance and memory](performance-and-memory.md) for the separate Linux benchmark.
+
+## Visual comparison
+
+Use the reference directory from [the benchmark setup](performance-and-memory.md). With full Chromium installed, run the following command.
+
+```sh
+npm run test:visual -- --baseline "$reference"
+```
+
+The comparison checks the main text, external links, page height and element positions across three pages, two locales, two themes and three screen widths. It writes reference and current screenshots plus mean absolute RGB differences to `output/visual/`. Use `--output` to select another directory. The sky is frozen and below-fold content is fully laid out for this check. Review the screenshots for rendering differences. The interaction test separately exercises live animation and scrolling.
+
+## Docker and Nginx
+
+```sh
+docker compose -f deploy/docker-compose.yml up --build -d
+npm run test:nginx
+BASE_URL=http://127.0.0.1:8081 npm run test:browser
+docker compose -f deploy/docker-compose.yml down
+```
+
+The Nginx checks use `http://127.0.0.1:8081` by default and accept `BASE_URL`. They check locale precedence, caching, compression and missing resources. Run the tests on an isolated local server. CI verifies the static files and runs the Chromium smoke test before publishing. See [deployment and rollback](../deploy/README.md) for the separate origin configuration.

@@ -1,34 +1,27 @@
-# i18n, Theme, and SEO
+# Localization, theme and SEO
 
-## Localization
-- i18n setup lives in `src/i18n/index.ts`.
-- Supported locales are `en` and `cs`.
-- Default locale is `en`.
-- Detection order is query string, localStorage, navigator, then html tag.
-- Language preference is stored under `portfolio-site-language`.
+## Language selection
 
-## Locale URLs
-- English uses the clean route URL.
-- Czech uses `?lang=cs`.
-- The language toggle updates i18n state and the current URL in place.
-- Canonical and alternate URLs are generated from `src/data/siteMeta.ts`.
+English and Czech are identified by `en` and `cs`. Translation trees in `src/i18n/locales/{en,cs}/common.json` must have matching shapes. `src/i18n/index.ts` creates an independent translator for each rendered page.
+
+The origin selects the response in this order.
+
+1. An explicit `?lang=cs` or `?lang=en` wins. `cz` is accepted as an alias for Czech. Regional variants such as `cs-CZ` are accepted.
+2. A valid `portfolio_lang` cookie selects the saved language.
+3. The first language in `Accept-Language` selects Czech if it starts with the Czech code. Other values fall back to English.
+
+HTML responses include `Content-Language`, `Cache-Control: private, no-cache` and `Vary: Cookie, Accept-Language`. Keep the query string in any CDN cache keys and bypass shared HTML caching. See [the deployment guide](../deploy/README.md).
+
+The browser also reads `portfolio-site-language` in local storage when neither URL nor cookie specifies a preference. If needed, it fetches that variant once and saves the preference for future origin requests. The language switch replaces the current history entry and retains other query parameters and the fragment. English links can drop `lang` when the cookie works. Plain links include `lang` so that a user without JavaScript or cookies can keep browsing in either language.
 
 ## Theme
-- Theme state is owned by `ThemeProvider`.
-- Theme preference is stored under `portfolio-site-theme`.
-- Dark mode is applied with the `dark` class on `<html>`.
-- OS color-scheme preference is used when no stored choice exists.
 
-## SEO
-- `src/components/common/Seo.tsx` manages document title, description, robots, canonical link, hreflang links, Open Graph, Twitter metadata, `<html lang>`, and JSON-LD.
-- Managed links and meta tags use stable attributes so route updates can replace previous values.
-- Social image metadata points to `siteMeta.socialImage`.
+The head script applies `portfolio-site-theme` or the system setting before the first paint. The theme button saves a choice in local storage. System changes apply until the visitor chooses a theme. Storage access can fail without blocking the page. Without scripting, the default light theme is visible and the theme button stays hidden.
 
-## Structured Data
-- Home route emits `Person`, `WebSite`, and `WebPage`.
-- About route emits `WebPage` and `BreadcrumbList`.
-- Projects route emits `WebPage` and `BreadcrumbList`.
+## Search and sharing
 
-## Crawl Files
-- `public/robots.txt`
-- `public/sitemap.xml`
+- `src/data/siteMeta.ts` provides the public origin, social image and locale settings. `src/utils/seo.ts` builds absolute URLs.
+- `src/components/common/Seo.tsx` renders the localized title, description, canonical link, language alternatives, Open Graph, Twitter and JSON-LD in the initial response.
+- English canonical URLs omit the query string. Czech canonical URLs use `?lang=cs`. Each document lists `en`, `cs` and `x-default` alternatives.
+- Home includes Person, WebSite and WebPage data. The other pages include WebPage and BreadcrumbList data.
+- `src/render.tsx` generates six sitemap entries from the same route list. `public/robots.txt` references that sitemap.

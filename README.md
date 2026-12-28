@@ -1,74 +1,46 @@
 <div align="center">
 
-# Jakub Dolének - Portfolio
+# Jakub Dolének – portfolio
 
-**Osobní portfolio full-stack vývojáře zaměřené na praktické projekty, automatizaci procesů a moderní webové technologie.**
+**Osobní portfolio full-stack vývojáře. Projekty, automatizace, zkušenosti a kontakt v češtině a angličtině.**
 
-[![live](https://img.shields.io/badge/live-jakubdolenek.xyz-16a34a?style=flat-square)](https://www.jakubdolenek.xyz)
-[![frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-2563eb?style=flat-square)](#technický-stack)
-[![build](https://img.shields.io/badge/build-Vite-f59e0b?style=flat-square)](#lokální-spuštění)
-[![docs](https://img.shields.io/badge/docs-current%20architecture-334155?style=flat-square)](docs/documentation.md)
+[Živý web](https://www.jakubdolenek.xyz) | [English README](README.en.md) | [Dokumentace](docs/documentation.md)
 
-[Live web](https://www.jakubdolenek.xyz) | [English README](README.en.md) | [Dokumentace](docs/documentation.md)
-
-<img src="assets/source/projects/portfolio.png" alt="Portfolio homepage screenshot" width="860">
+<img src="assets/source/projects/portfolio.png" alt="Úvodní stránka portfolia" width="860">
 
 </div>
 
-## Co ukazuje
+## Jak web funguje
 
-Tento repozitář slouží jako moje hlavní technická prezentace. Nejde jen o vizitku, ale o plnohodnotnou React aplikaci, která ukazuje vybrané projekty, stack, zkušenosti a kontakt v přehledné podobě.
+Domovská stránka, [projekty](https://www.jakubdolenek.xyz/projects) a [O mně](https://www.jakubdolenek.xyz/about) se při sestavení vykreslí do šesti samostatných HTML dokumentů. Odkazy, přepínání jazyka a mobilní menu fungují i bez JavaScriptu.
 
-- Domovská stránka se sekcemi `hero`, `projects`, `skills` a `contact`.
-- Samostatná `/about` stránka se zkušenostmi a vzděláním.
-- Vybrané projekty s odkazy na demo nebo GitHub.
-- Česká a anglická lokalizace s URL synchronizací.
-- Tmavý a světlý režim s uložením preference.
-- SEO metadata, canonical/hreflang odkazy, JSON-LD, sitemap a robots.
-
-## Technický stack
-
-| Oblast | Technologie |
-| --- | --- |
-| Frontend | React 19, TypeScript 5, Vite 7 |
-| Styling | Tailwind CSS 3, section CSS, responsive layout |
-| Animace | Framer Motion |
-| Routing | react-router-dom 7 |
-| Lokalizace | react-i18next, i18next-browser-languagedetector |
-| SEO | route-aware metadata, JSON-LD, sitemap, robots.txt |
-
-## Engineering highlights
-
-- Obsah projektů, profilu a SEO konfigurace je oddělený v typed data souborech.
-- Layout používá sdílené provider vrstvy pro theme, scroll spy a i18n.
-- Prezentační komponenty jsou rozdělené podle sekcí, aby šly snadno rozšiřovat.
-- Canonical a alternate URL se generují podle aktivní route a jazyka.
-- Dokumentace v `docs/` popisuje aktuální architekturu, setup, obsahové modely a SEO/i18n pravidla.
+- Vite, React a i18next sestavují HTML, metadata, strukturovaná data a mapu webu.
+- Prohlížeč dostane hotový obsah, CSS, lokální JetBrains Mono a malý skript pro navigaci, volbu motivu a kopírování e-mailu.
+- Jazykovou variantu vybírá Nginx. Při vývoji a v náhledu dělá stejný výběr Vite.
 
 ## Lokální spuštění
 
-```bash
-npm install
+Pro stejné prostředí jako v CI použij Node.js 22.12 nebo vyšší verzi řady 22 a npm. Sestavení je ověřené také na Node.js 24 ve Windows.
+
+```sh
+npm ci
 npm run dev
 ```
 
-Lokální dev server běží typicky na `http://localhost:5173`.
+Výchozí adresa je `http://localhost:5173`. Produkční sestavení zkontroluješ následujícími příkazy.
 
-### Dostupné skripty
-
-```bash
-npm run dev
+```sh
 npm run lint
-npm run typecheck
 npm run build
+npm run test:static
 npm run preview
 ```
 
-## Dokumentace
+Po úpravě zdrojových obrázků spusť `npm run images:optimize`. Do repozitáře patří i vygenerované soubory a manifest.
 
-Canonical dokumentace je v adresáři `docs/`.
+## Další informace
 
-- [Documentation index](docs/documentation.md)
-- [Overview](docs/overview.md)
-- [Development setup](docs/development-setup.md)
-- [Architecture](docs/architecture.md)
+- [Spuštění testů a Dockeru](docs/development-setup.md)
+- [Úpravy projektů, překladů a časové osy](docs/sections-and-content.md)
+- [Měření rychlosti a spotřeby paměti](docs/performance-and-memory.md)
+- [Nasazení a konfigurace Nginxu](deploy/README.md)
