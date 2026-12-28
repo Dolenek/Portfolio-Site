@@ -1,31 +1,77 @@
-# Automatické nasazení portfolia
+# Nasazení portfolia
 
-Po pushi do `main` spustí [GitHub Actions](../.github/workflows/portfolio.yml) na Node.js 22 příkazy `npm ci`, `npm run lint` a `npm run build`. Po úspěchu publikuje obsah `dist` a SHA zdrojového commitu v souboru `revision.txt` do větve `deploy`. Workflow lze spustit i ručně nad `main`.
+GitHub Actions po změně v `main` sestaví web na Node.js 22. Před publikováním kontroluje lint, všech šest HTML dokumentů, velikosti skriptů a stylů a funkčnost v Chromiu. Potom zapíše obsah `dist/` a SHA zdrojového commitu v `revision.txt` do větve `deploy`. Ruční spuštění workflow publikuje jen z `main`.
 
-Na serveru kontroluje `portfolio-update.timer` přibližně jednou za minutu veřejné větve. Služba stahuje jen sestavený web. Nepotřebuje přístupové údaje ke GitHubu ani Node.js. Jestli sestavení pro aktuální `main` chybí, dál běží poslední funkční verze.
+Na serveru běží přibližně jednou za minutu `portfolio-update.timer`. Stahuje pouze sestavené soubory pro aktuální `main`. Po kontrole je uloží do neaktivního adresáře `blue` nebo `green` a atomicky přepne odkaz `/var/lib/portfolio-site/current`. Server nepotřebuje Node.js ani přístupové údaje ke GitHubu.
 
-## Instalace na serveru
+**Před prvním publikováním nové verze nainstaluj pravidla Nginxu.** Časovač je sám neaktualizuje. Původní pravidlo pro SPA vrací na přímých odkazech i pro češtinu anglickou domovskou stránku. Nová konfigurace dovoluje dočasně obsluhovat i původní sestavení.
 
-Server potřebuje systemd, Bash, Git, rsync a tar. Příkazy spusť jako správce z kořene repozitáře. Při aktualizaci skriptu nebo jednotek zopakuj instalaci.
+## Lokální ověření
+
+```sh
+docker compose -f deploy/docker-compose.yml up --build -d
+npm run test:nginx
+BASE_URL=http://127.0.0.1:8081 npm run test:browser
+docker compose -f deploy/docker-compose.yml down
+```
+
+Docker používá `frontend-nginx.conf`. Produkční šablona `nginx/personalportfolio` používá kořen `/var/lib/portfolio-site/current`, obě domény portfolia a původní logy. Obě konfigurace načítají stejné soubory `nginx/maps.conf` a `nginx/locations.conf`. Direktiva `map` patří do kontextu `http`, tedy mimo blok `server`.
+
+## Přechod na existujícím serveru
+
+1. Přenes soubory z `deploy/` na server mimo veřejný adresář. Ověř přes `nginx -T` umístění aktivního bloku `personalportfolio` a porovnej ho s přiloženou šablonou. Zachovej případná další místní nastavení. Na stejném portu nesmí přibýt druhý `default_server`.
+2. Jako správce zazálohuj původní konfiguraci mimo adresáře načítané Nginxem. Příklad předpokládá existující aktivní soubor `/etc/nginx/sites-enabled/personalportfolio` a spuštění z kořene repozitáře.
+
+```sh
+set -eu
+site=$(readlink -f /etc/nginx/sites-enabled/personalportfolio)
+test -f "$site"
+backup=$(mktemp -d /root/portfolio-nginx.XXXXXXXX)
+cp -p "$site" "$backup/personalportfolio"
+if test -d /etc/nginx/portfolio; then cp -a /etc/nginx/portfolio "$backup/"; fi
+printf 'Záloha v %s\n' "$backup"
+install -d -m 0755 /etc/nginx/portfolio
+install -m 0644 deploy/nginx/maps.conf deploy/nginx/locations.conf /etc/nginx/portfolio/
+install -m 0644 deploy/nginx/personalportfolio "$site"
+nginx -t
+systemctl reload nginx
+```
+
+3. Ověř, že aktuální vydání funguje na `/`, `/projects` i `/about`. Před publikováním nové verze lze zkontrolovat také aktualizovaný skript služby příkazem `bash -n deploy/portfolio-update.sh` a nahradit ho přes `install -m 0755 deploy/portfolio-update.sh /usr/local/bin/portfolio-update`.
+4. Po úspěchu publikuj zdroje do `main`. Zkontroluj výsledek workflow, `revision.txt` a přímé načtení obou jazyků. Při chybě `nginx -t` obnov zálohu před dalším načtením konfigurace.
+
+## Instalace služby na nový server
+
+Server potřebuje systemd, Bash, Nginx, Git, rsync a tar. Při první instalaci vytvoř uživatele a jednotky, spusť službu a ověř stažené vydání. Potom přidej šablonu Nginxu se sdílenými soubory a aktivuj jediný výchozí blok pro port 80.
 
 ```sh
 id -u portfolio-deploy >/dev/null 2>&1 || useradd --system --home-dir /var/lib/portfolio-site --no-create-home --shell /usr/sbin/nologin portfolio-deploy
 install -m 0755 deploy/portfolio-update.sh /usr/local/bin/portfolio-update
-install -m 0644 deploy/portfolio-update.{service,timer} /etc/systemd/system/
+install -m 0644 deploy/portfolio-update.service deploy/portfolio-update.timer /etc/systemd/system/
 systemctl daemon-reload
 systemctl start portfolio-update.service
 cat /var/lib/portfolio-site/current/revision.txt
 systemctl enable --now portfolio-update.timer
 ```
 
-Po prvním úspěšném stažení nasměruj kořen webu v Nginxu na `/var/lib/portfolio-site/current`. Může na něj také vést symbolický odkaz ze stávajícího `dist`. Služba připraví novou verzi v neaktivním adresáři a poté atomicky přepne odkaz `current` mezi `blue` a `green`.
-
-## Kontrola a návrat
+## Kontrola po publikování
 
 ```sh
 systemctl list-timers portfolio-update.timer
 journalctl -u portfolio-update.service -n 30 --no-pager
 curl -fsS -H 'Host: www.jakubdolenek.xyz' http://127.0.0.1/revision.txt
+curl -fsSI -H 'Host: www.jakubdolenek.xyz' -H 'Accept-Language: cs-CZ' http://127.0.0.1/about
+curl -fsSI -H 'Host: www.jakubdolenek.xyz' -H 'Cookie: portfolio_lang=cs' 'http://127.0.0.1/projects?lang=en'
+curl -fsS 'https://www.jakubdolenek.xyz/about?lang=cs' | grep -o '<html lang="cs"'
+curl -fsS 'https://www.jakubdolenek.xyz/projects?lang=en' | grep -o '<html lang="en"'
 ```
 
-Pro trvalý návrat vrať problematickou změnu pomocí `git revert` a odešli opravu do `main`. Pro okamžitý návrat zastav časovač i službu, ověř obsah druhého adresáře a přepni na něj odkaz `current`. Po opravě znovu spusť časovač.
+- První odpověď na stránku má obsahovat `Content-Language: cs`, druhá `Content-Language: en`. HTML má mít `Cache-Control: private, no-cache` a `Vary: Cookie, Accept-Language`.
+- Na Cloudflare vynech HTML ze sdílené cache. Zachovej parametry `lang` a `v` a ověř, že se v různých jazycích nevrací tentýž dokument. Prohlížeč má respektovat délku cache nastavenou na originu. Analytika Cloudflare zůstává spravovaná na okraji sítě.
+- Ověř opakované načtení jednoho verzovaného obrázku, CSS a WOFF2. Na originu mají mít `max-age=31536000, immutable`. Náhledy bez verze a ikony mají kratší platnost.
+
+## Návrat
+
+Pro okamžitý návrat zastav `portfolio-update.timer` a případně běžící `portfolio-update.service`. V `/var/lib/portfolio-site` ověř `readlink current` a soubor `revision.txt` druhého adresáře. Vytvoř odkaz `next` na ověřený předchozí adresář a přepni ho pomocí `mv -Tf next current`. Otestuj přímé odkazy. Nový Nginx se umí vrátit k původnímu `index.html`.
+
+Pokud je problém v konfiguraci, obnov původní soubor webu i případné zálohované sdílené soubory, spusť `nginx -t` a teprve po úspěchu `systemctl reload nginx`. Pro trvalou opravu odešli opravený nebo vrácený commit do `main`. Obnov časovač po publikování správného vydání.

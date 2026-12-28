@@ -1,0 +1,11 @@
+include /etc/nginx/portfolio/maps.conf;
+
+server {
+  listen 80 default_server;
+  listen [::]:80 default_server;
+  server_name jakubdolenek.xyz www.jakubdolenek.xyz;
+  root /var/lib/portfolio-site/current;
+  access_log /var/log/nginx/personalportfolio.access.log;
+  error_log /var/log/nginx/personalportfolio.error.log;
+  include /etc/nginx/portfolio/locations.conf;
+}

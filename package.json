@@ -13,6 +13,7 @@
     "test:static": "node --test tools/static.test.mjs",
     "test:browser": "node tools/browser.mjs",
     "test:visual": "node tools/visual.mjs",
+    "test:nginx": "node --test tools/nginx.test.mjs",
     "benchmark": "node tools/benchmark.mjs"
   },
   "devDependencies": {
