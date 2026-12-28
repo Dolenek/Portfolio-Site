@@ -25,7 +25,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     scrollbar-color: rgba(100, 116, 139, 0.55) transparent;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
@@ -127,6 +126,12 @@
 
   #contact { scroll-margin-top: 5rem; }
 
+  [data-scrolling-to-anchor] .projects-river__card,
+  [data-scrolling-to-anchor] #skills,
+  [data-scrolling-to-anchor] #contact {
+    content-visibility: visible;
+  }
+
   @media (max-width: 767px) {
     #skills { contain-intrinsic-block-size: auto 30rem; }
     #contact { contain-intrinsic-block-size: auto 36rem; }
@@ -150,7 +155,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: 0s !important; }
   }
 }

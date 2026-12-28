@@ -1,5 +1,5 @@
 const mobile = matchMedia("(max-width: 767px)");
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const system = matchMedia("(prefers-color-scheme: dark)");
 const html = document.documentElement;
 
@@ -56,7 +56,7 @@ function watchSections() {
   }
   // Start after scrolling to the target. Each section, including the About
   // timeline, is revealed just once for this visit, even after scrolling back up.
-  if (!reduced.matches) {
+  if (!reducedMotion.matches) {
     document.querySelectorAll(".reveal-on-view").forEach(el => {
       if (mobile.matches && el.classList.contains("reveal-on-view--mobile-disabled")) return;
       el.setAttribute("data-reveal", "");

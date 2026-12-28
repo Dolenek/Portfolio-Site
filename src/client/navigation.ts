@@ -1,6 +1,6 @@
 import type { SupportedLocale } from "../data/siteMeta";
 import { isPage, language, pageHref, pagePaths, type PagePath } from "../routes";
-import { bindPage, closeMenu, stored, store } from "./ui";
+import { bindPage, closeMenu, reducedMotion, stored, store } from "./ui";
 
 type LocationState = { path: PagePath; locale: SupportedLocale; y: number };
 type Connection = { saveData?: boolean; effectiveType?: string };
@@ -86,11 +86,20 @@ function save() {
   }
 }
 
+function forOneFrame(root: HTMLElement, attribute: string) {
+  root.setAttribute(attribute, "");
+  requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute(attribute)));
+}
+
 function position(hash: string, y?: number, smooth = false) {
   const target = hash && document.getElementById(hash.slice(1));
-  const behavior = smooth ? "auto" : "instant";
-  if (y === undefined && target) target.scrollIntoView({ behavior });
-  else window.scrollTo({ top: y ?? 0, behavior });
+  const behavior = smooth && !reducedMotion.matches ? "smooth" : "instant";
+  if (y === undefined && target) {
+    // Measure the actual card heights before the browser chooses the end
+    // point of a smooth scroll. The estimates can be several lines short.
+    if (behavior === "smooth") forOneFrame(document.getElementById("root")!, "data-scrolling-to-anchor");
+    target.scrollIntoView({ behavior });
+  } else window.scrollTo({ top: y ?? 0, behavior });
 }
 
 function install(source: string, route: PagePath, lang: SupportedLocale, atTop: boolean) {
@@ -103,10 +112,7 @@ function install(source: string, route: PagePath, lang: SupportedLocale, atTop: 
   // Let the first screen paint before laying out offscreen cards. Set the
   // attribute before insertion and let CSS check the viewport without
   // forcing a synchronous layout. Fragment and history targets stay intact.
-  if (atTop && route !== "/about") {
-    next.setAttribute("data-arriving", "");
-    requestAnimationFrame(() => requestAnimationFrame(() => next.removeAttribute("data-arriving")));
-  }
+  if (atTop && route !== "/about") forOneFrame(next, "data-arriving");
   release?.();
   document.getElementById("root")!.replaceWith(next);
   document.head.querySelectorAll("[data-seo]").forEach(el => el.remove());

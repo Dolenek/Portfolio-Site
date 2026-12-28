@@ -6,6 +6,11 @@ const server = process.env.BASE_URL ? null : await preview({ preview: { host: "1
 const baseURL = process.env.BASE_URL ?? server.resolvedUrls.local[0];
 const errors = [];
 
+function emailInView() {
+  const box = document.querySelector("[data-address]").getBoundingClientRect();
+  return box.height > 0 && box.top >= 0 && box.bottom <= innerHeight;
+}
+
 async function at(page, route, locale) {
   await page.waitForFunction(([path, lang]) =>
     location.pathname === path && document.documentElement.lang === lang &&
@@ -81,7 +86,7 @@ async function exercise(browser, width) {
   await at(page, "/projects", "en");
   await nav("contact");
   await at(page, "/", "en");
-  await page.waitForFunction(() => document.getElementById("contact").getBoundingClientRect().top < innerHeight);
+  await page.waitForFunction(emailInView);
   assert.equal(await page.evaluate(() => location.hash), "#contact");
   await page.waitForFunction(() => document.querySelector(".hero-backdrop").hasAttribute("data-paused"));
   await page.locator("[data-copy]").click();
@@ -104,7 +109,7 @@ async function exercise(browser, width) {
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/?lang=cs#contact");
-  await page.waitForFunction(() => document.getElementById("contact").getBoundingClientRect().top < innerHeight);
+  await page.waitForFunction(emailInView);
   assert.equal(await page.evaluate(() => document.querySelector(".hero-backdrop").getAnimations({subtree:true})
     .filter(a => a.playState === "running").length), 0);
   await page.close();
@@ -122,6 +127,9 @@ async function constraints(browser) {
   await page.locator("[data-language]").click();
   await page.waitForURL(/lang=en/);
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto("/?lang=cs#contact");
+  assert.ok(await page.evaluate(emailInView), "Direct #contact must reveal the email without JavaScript");
   await page.close();
 
   const limited = await browser.newPage({ baseURL, locale: "en-US" });
@@ -148,12 +156,18 @@ async function narrowScreen(browser) {
       document.querySelector("summary").getBoundingClientRect().right <= innerWidth
     ), "Mobile header overflow on " + route);
   }
-  await page.locator("[data-address]").scrollIntoViewIfNeeded();
+  await page.locator("summary").click();
+  await page.locator('#mobile-nav [data-nav="contact"]').click();
+  await page.waitForFunction(emailInView, undefined, { timeout: 5000 });
   assert.ok(await page.evaluate(() => {
     const email = document.querySelector("[data-address]");
     const right = document.querySelector("[data-copy]").getBoundingClientRect().right;
     return email.getBoundingClientRect().left + email.scrollWidth <= right && right <= innerWidth;
   }), "The full email address must fit on a narrow phone");
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto("/about?lang=cs");
+  await page.goto("/?lang=cs#contact");
+  await page.waitForFunction(emailInView, undefined, { timeout: 5000 });
   await page.close();
 }
 
