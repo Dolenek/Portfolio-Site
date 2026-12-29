@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { setTimeout as wait } from "node:timers/promises";
 import { chromium, firefox, webkit } from "playwright";
 import { preview } from "vite";
 
@@ -45,6 +46,17 @@ async function exercise(browser, width) {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", {value: {writeText: async value => { window.copied = value; }}});
   });
+  // Cloudflare rewrites the contact in HTML. Its decoder only runs on a full page load.
+  let protectedContact = false;
+  await page.route(url => url.pathname === "/" && url.searchParams.get("lang") === "en", async route => {
+    if (route.request().resourceType() !== "fetch") return route.continue();
+    const response = await route.fetch();
+    const body = (await response.text())
+      .replace('href="mailto:jakub.dolenek@seznam.cz"', 'href="/cdn-cgi/l/email-protection#test"')
+      .replace(/(data-address=""[^>]*>)[^<]+/, "$1<span>[email protected]</span>");
+    protectedContact = body.includes("/cdn-cgi/l/email-protection#test") && body.includes("[email protected]");
+    await route.fulfill({ response, body });
+  });
   async function nav(id) {
     if (width < 768) await page.locator("summary").click();
     await page.locator('header nav:visible [data-nav="' + id + '"]').click();
@@ -86,6 +98,9 @@ async function exercise(browser, width) {
   await at(page, "/projects", "en");
   await nav("contact");
   await at(page, "/", "en");
+  assert.ok(protectedContact, "Expected the rewritten contact in the fetched home page");
+  assert.equal(await page.locator("[data-copy]").getAttribute("href"), "mailto:jakub.dolenek@seznam.cz");
+  assert.equal(await page.locator("[data-address]").textContent(), "jakub.dolenek@seznam.cz");
   await page.waitForFunction(emailInView);
   assert.equal(await page.evaluate(() => location.hash), "#contact");
   await page.waitForFunction(() => document.querySelector(".hero-backdrop").hasAttribute("data-paused"));
@@ -129,7 +144,12 @@ async function constraints(browser) {
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto("/?lang=cs#contact");
-  assert.ok(await page.evaluate(emailInView), "Direct #contact must reveal the email without JavaScript");
+  // WebKit can scroll after load. Poll from Node because page timers can be disabled.
+  const deadline = Date.now() + 5000;
+  while (!await page.evaluate(emailInView)) {
+    assert.ok(Date.now() < deadline, "Direct #contact must reveal the email without JavaScript");
+    await wait(50);
+  }
   await page.close();
 
   const limited = await browser.newPage({ baseURL, locale: "en-US" });

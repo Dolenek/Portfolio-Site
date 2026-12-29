@@ -1,3 +1,5 @@
+import { contactEmail } from "../data/profile";
+
 const mobile = matchMedia("(max-width: 767px)");
 export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const system = matchMedia("(prefers-color-scheme: dark)");
@@ -72,9 +74,8 @@ function watchSections() {
 
 let copyTimer: number;
 async function copyEmail(link: HTMLAnchorElement) {
-  const address = link.href.slice("mailto:".length);
   try {
-    await navigator.clipboard.writeText(address);
+    await navigator.clipboard.writeText(contactEmail);
   } catch {
     const email = link.querySelector("[data-address]")!;
     const range = document.createRange();
@@ -130,6 +131,13 @@ export function initControls() {
 }
 
 export function bindPage() {
+  // Cloudflare's page-load script does not run on HTML inserted by navigation.
+  const contact = document.querySelector<HTMLAnchorElement>("[data-copy]");
+  if (contact && contact.protocol !== "mailto:") {
+    contact.href = "mailto:" + contactEmail;
+    contact.querySelector("[data-address]")!.textContent = contactEmail;
+  }
+
   const note = document.querySelector<HTMLElement>("[data-year]");
   const year = String(new Date().getFullYear());
   if (note?.dataset.year && note.dataset.year !== year) {
