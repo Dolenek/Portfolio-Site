@@ -22,7 +22,8 @@ npm run preview
 
 - `npm run typecheck` runs both TypeScript projects and is part of `build`.
 - `build` compiles the browser assets and the static renderer, then writes the six documents and sitemap. Publish only `dist/`. The renderer in `dist-ssr/` stays on the build machine.
-- `test:static` checks translation structure, localized content, SEO, image references, sitemap entries and transfer budgets against `dist/`.
+- `test:static` checks translation structure, localized content, SEO, image references, sitemap entries and transfer budgets against `dist/`. It verifies that every gzip copy decompresses to the original bytes and has the same modification time.
+- On Linux, `bash tools/deploy.test.sh` exercises the updater with a temporary local Git repository and two release directories. It requires a completed build, Bash, Git, rsync, tar, gzip and cmp.
 - `preview` serves those files through the route and locale middleware. A generic file server does not implement that mapping.
 - `npm run images:optimize` regenerates the tracked media files and TypeScript manifest. Run it before building if the image sources or encoder settings change.
 

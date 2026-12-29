@@ -5,7 +5,7 @@
 1. `src/routes.ts` defines the three public paths, locale aliases and file mapping. `index.html` provides the common head, early theme selection and Vite entry point.
 2. Vite compiles `src/main.ts`, the CSS imports, Tailwind utilities and local WOFF2 assets. The output HTML at this stage is a template.
 3. A separate Vite server build compiles `src/render.tsx` to `dist-ssr/render.js`. React DOM renders the shared layout, one page and the localized SEO tags with a separate i18next instance per document.
-4. `tools/generate.mjs` renders all six combinations, computes a common version from their HTML and writes the documents and sitemap. Only `dist/` is published.
+4. `tools/generate.mjs` renders all six combinations, computes a common version from their HTML and writes the documents and sitemap. It adds gzip copies of compressible text files of at least 1 KiB after the final HTML is complete. Only `dist/` is published.
 
 | Public route | English file | Czech file |
 | --- | --- | --- |

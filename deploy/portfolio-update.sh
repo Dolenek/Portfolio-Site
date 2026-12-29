@@ -44,6 +44,10 @@ if grep -q 'data-version=' "$staging/index.html"; then
 fi
 test -s "$staging/revision.txt"
 test -d "$staging/assets"
+# Older releases have no .gz files. Never publish a stale compressed response.
+find "$staging" -type f -name '*.gz' -print0 | while IFS= read -r -d '' file; do
+  gzip -dc -- "$file" | cmp - "${file%.gz}"
+done
 # The archive timestamps every file with the commit time, even unchanged media.
 rsync -rtc --delete "$staging/" "$slot/"
 ln -sfn "$slot" next

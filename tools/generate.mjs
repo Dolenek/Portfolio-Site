@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, stat, utimes, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { locales, pageFile, pagePaths, render, sitemap } from "../dist-ssr/render.js";
 
 const template = await readFile("dist/index.html", "utf8");
@@ -18,3 +20,15 @@ for (const [file, html] of pages) {
 }
 await writeFile("dist/sitemap.xml", sitemap());
 console.log(`Rendered ${pages.size} localized documents (${version}).`);
+
+// Compress the final bytes once. Keep the originals for identity requests.
+for (const file of await readdir("dist", { recursive: true })) {
+  if (!/\.(html|css|js|json|svg|txt|xml)$/.test(file)) continue;
+  const path = join("dist", file);
+  const { size, mtime } = await stat(path);
+  if (size < 1024) continue;
+  const encoded = gzipSync(await readFile(path), { level: 9 });
+  if (encoded.length >= size) continue;
+  await writeFile(path + ".gz", encoded, { flag: "wx" });
+  await utimes(path + ".gz", mtime, mtime);
+}

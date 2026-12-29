@@ -4,13 +4,13 @@ GitHub Actions po změně v `main` sestaví web na Node.js 22. Před publikován
 
 Na serveru běží přibližně jednou za minutu `portfolio-update.timer`. Porovná `main` s právě nasazeným vydáním. Když čeká na CI, stahuje větev `deploy` pouze při změně jejího commitu. V `builds.git` uchovává `refs/remotes/origin/deploy`, aby Git při dalších aktualizacích využil objekty z minulého vydání.
 
-Skript ověří shodu `revision.txt` s `main` a úplnost vydání. Při kopírování do neaktivního adresáře `blue` nebo `green` porovnává rsync i obsah souborů, protože Git přidělí všem souborům v archivu čas commitu. Po úspěchu skript atomicky přepne odkaz `/var/lib/portfolio-site/current`. Server nepotřebuje Node.js ani přístupové údaje ke GitHubu.
+Skript ověří shodu `revision.txt` s `main`, úplnost vydání a obsah každého souboru `.gz` po rozbalení. Při kopírování do neaktivního adresáře `blue` nebo `green` porovnává rsync i obsah souborů, protože Git přidělí všem souborům v archivu čas commitu. Po úspěchu skript atomicky přepne odkaz `/var/lib/portfolio-site/current`. Server nepotřebuje Node.js ani přístupové údaje ke GitHubu.
 
 **Před prvním publikováním nové verze nainstaluj pravidla Nginxu.** Časovač je sám neaktualizuje. Původní pravidlo pro SPA vrací na přímých odkazech i pro češtinu anglickou domovskou stránku. Nová konfigurace dovoluje dočasně obsluhovat i původní sestavení.
 
 ## Lokální ověření
 
-Po `npm run build` spustí `bash tools/deploy.test.sh` na Linuxu test s dočasným repozitářem a vlastním adresářem `STATE_DIRECTORY`. Ověří také čekání na CI, přenos změn, odmítnutí neúplného vydání a návrat. Test potřebuje Git, rsync a tar. Pro testy webu použij Docker.
+Po `npm run build` spustí `bash tools/deploy.test.sh` na Linuxu test s dočasným repozitářem a vlastním adresářem `STATE_DIRECTORY`. Ověří také čekání na CI, přenos změn, odmítnutí neúplného vydání, nesprávnou komprimovanou verzi a návrat. Test potřebuje Git, rsync, tar, gzip a cmp. Pro testy webu použij Docker.
 
 ```sh
 docker compose -f deploy/docker-compose.yml up --build -d
@@ -46,7 +46,7 @@ systemctl reload nginx
 
 ## Instalace služby na nový server
 
-Server potřebuje systemd, Bash, Nginx, Git, rsync a tar. Při první instalaci vytvoř uživatele a jednotky, spusť službu a ověř stažené vydání. Potom přidej šablonu Nginxu se sdílenými soubory a aktivuj jediný výchozí blok pro port 80.
+Server potřebuje systemd, Bash, Nginx, Git, rsync, tar, gzip a cmp. Při první instalaci vytvoř uživatele a jednotky, spusť službu a ověř stažené vydání. Potom přidej šablonu Nginxu se sdílenými soubory a aktivuj jediný výchozí blok pro port 80.
 
 ```sh
 id -u portfolio-deploy >/dev/null 2>&1 || useradd --system --home-dir /var/lib/portfolio-site --no-create-home --shell /usr/sbin/nologin portfolio-deploy

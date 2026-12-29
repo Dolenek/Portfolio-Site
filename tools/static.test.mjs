@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 
 const read = path => readFileSync("dist/" + path, "utf8");
 const size = text => gzipSync(text).length;
@@ -66,10 +67,32 @@ for (const [i, locale] of languages.entries()) {
   }
 }
 
+test("precompressed responses are smaller, current and lossless", () => {
+  const files = readdirSync("dist", { recursive: true });
+  const compressed = files.filter(file => file.endsWith(".gz"));
+  const expected = files.filter(file => {
+    if (!/\.(html|css|js|json|svg|txt|xml)$/.test(file)) return false;
+    const raw = readFileSync(join("dist", file));
+    return raw.length >= 1024 && gzipSync(raw, { level: 9 }).length < raw.length;
+  });
+  assert.deepEqual(compressed.sort(), expected.map(file => file + ".gz").sort());
+  const seconds = name => Math.floor(statSync(name).mtimeMs / 1000);
+  for (const file of expected) {
+    const path = join("dist", file);
+    const raw = readFileSync(path);
+    const encoded = readFileSync(path + ".gz");
+    assert.ok(encoded.length < raw.length, file);
+    assert.deepEqual(gunzipSync(encoded), raw, file);
+    assert.equal(seconds(path + ".gz"), seconds(path), file);
+  }
+});
+
 test("first-party JS and CSS stay within gzip budgets", () => {
   const assets = readdirSync("dist/assets");
-  const total = ext => assets.filter(file => file.endsWith(ext))
-    .reduce((acc, file) => acc + size(read("assets/" + file)), 0);
+  const total = ext => assets.filter(file => file.endsWith(ext)).reduce((acc, file) => {
+    const path = "dist/assets/" + file;
+    return acc + statSync(existsSync(path + ".gz") ? path + ".gz" : path).size;
+  }, 0);
   const inline = [...read("index.html").matchAll(/<script>([\s\S]*?)<\/script>/g)]
     .reduce((acc, match) => acc + size(match[1]), 0);
   const js = total(".js") + inline;

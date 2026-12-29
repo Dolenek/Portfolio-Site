@@ -46,6 +46,7 @@ test ! -s "$work/wait.pack"
 # Only the marker changes. Git should reuse the large media objects.
 publish
 second=$(git rev-parse main)
+second_build=$(git rev-parse HEAD)
 GIT_TRACE_PACKFILE="$work/next.pack" bash "$root/deploy/portfolio-update.sh"
 check_release green "$second"
 test -s "$work/next.pack"
@@ -64,8 +65,15 @@ check_release green "$second"
 test "$(<"$STATE_DIRECTORY/blue/revision.txt")" = "$first"
 test -s "$STATE_DIRECTORY/blue/cs/about.html"
 
-# Rebuilding the same source revision must recover without manual intervention.
+# Even a valid gzip stream must match the corresponding page.
 git restore --source=HEAD^ -- cs/about.html
+cp about.html.gz cs/about.html.gz
+publish
+if bash "$root/deploy/portfolio-update.sh"; then exit 1; fi
+check_release green "$second"
+
+# Rebuilding the same source revision must recover without manual intervention.
+git restore --source=HEAD^ -- cs/about.html.gz
 publish
 bash "$root/deploy/portfolio-update.sh"
 check_release blue "$(git rev-parse main)"
@@ -75,6 +83,6 @@ test "$(stat -c %i "$asset")" = "$inode"
 # A forced rollback of the deploy ref must not require a repository reset.
 git branch -f main "$second"
 git switch -q --detach
-git branch -f deploy HEAD~2
+git branch -f deploy "$second_build"
 bash "$root/deploy/portfolio-update.sh"
 check_release green "$second"
