@@ -67,7 +67,9 @@ jobs:
           # A rerun of an older workflow must never replace a newer release.
           test "$(awk '$2 == "refs/heads/main" {print $1}' <<< "$refs")" = "$GITHUB_SHA"
           if grep -q 'refs/heads/deploy$' <<< "$refs"; then
-            git fetch --depth=1 origin deploy
+            # dist already contains the new files. Fetch the parent tree and
+            # small markers, letting Git request old content only for deltas.
+            git fetch --depth=1 --no-tags --filter=blob:limit=1024 origin deploy
             git update-ref HEAD FETCH_HEAD
           fi
           printf '%s\n' "$GITHUB_SHA" > revision.txt
