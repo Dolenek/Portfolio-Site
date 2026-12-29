@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -30,7 +30,7 @@ jobs:
       - run: npm run test:static
       - run: bash tools/deploy.test.sh
       - run: npx playwright install --with-deps chromium --only-shell
-      - run: npm run test:browser
+      - run: bash tools/test-origin.sh
         env:
           BROWSER: chromium
       - uses: actions/upload-artifact@v7

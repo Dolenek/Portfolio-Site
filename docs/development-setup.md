@@ -57,4 +57,6 @@ BASE_URL=http://127.0.0.1:8081 npm run test:browser
 docker compose -f deploy/docker-compose.yml down
 ```
 
-The Nginx checks use `http://127.0.0.1:8081` by default and accept `BASE_URL`. They check locale precedence, caching, compression and missing resources. Run the tests on an isolated local server. CI verifies the static files and runs the Chromium smoke test before publishing. See [deployment and rollback](../deploy/README.md) for the separate origin configuration.
+The Nginx checks use `http://127.0.0.1:8081` by default and accept `BASE_URL`. They check locale precedence, caching, precompressed responses, revalidation and missing resources. Run the tests on an isolated local server.
+
+CI runs `BROWSER=chromium bash tools/test-origin.sh` after the build on Ubuntu 24.04. This starts a temporary Nginx instance on loopback port 8081 and runs both suites against `dist/`. The script requires Nginx with `gzip_static` and uses `/etc/nginx/mime.types` by default. See [deployment and rollback](../deploy/README.md) for the separate origin configuration.

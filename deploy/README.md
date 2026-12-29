@@ -1,6 +1,6 @@
 # Nasazení portfolia
 
-GitHub Actions po změně v `main` sestaví web na Node.js 22. Před publikováním kontroluje lint, všech šest HTML dokumentů, velikosti skriptů a stylů a funkčnost v Chromiu. Potom zapíše obsah `dist/` a SHA zdrojového commitu v `revision.txt` do větve `deploy`. Ruční spuštění workflow publikuje jen z `main`.
+GitHub Actions po změně v `main` sestaví web na Node.js 22. Před publikováním kontroluje lint, všech šest HTML dokumentů, velikosti skriptů a stylů, nasazovací skript a funkčnost v Chromiu přes Nginx. Potom zapíše obsah `dist/` a SHA zdrojového commitu v `revision.txt` do větve `deploy`. Ruční spuštění workflow publikuje jen z `main`.
 
 Na serveru běží přibližně jednou za minutu `portfolio-update.timer`. Porovná `main` s právě nasazeným vydáním. Když čeká na CI, stahuje větev `deploy` pouze při změně jejího commitu. V `builds.git` uchovává `refs/remotes/origin/deploy`, aby Git při dalších aktualizacích využil objekty z minulého vydání.
 
@@ -20,6 +20,10 @@ docker compose -f deploy/docker-compose.yml down
 ```
 
 Docker používá `frontend-nginx.conf`. Produkční šablona `nginx/personalportfolio` používá kořen `/var/lib/portfolio-site/current`, obě domény portfolia a původní logy. Obě konfigurace načítají stejné soubory `nginx/maps.conf` a `nginx/locations.conf`. Direktiva `map` patří do kontextu `http`, tedy mimo blok `server`.
+
+## Komprese
+
+Nginx potřebuje [modul gzip_static](https://nginx.org/en/docs/http/ngx_http_gzip_static_module.html). Před výměnou konfigurace ověř `nginx -V 2>&1 | grep -- --with-http_gzip_static_module`. Sestavení připravuje vedle textových souborů od 1 KiB menší kopie `.gz`. Klienti používají původní URL. Nginx podle `Accept-Encoding` vrátí vhodnou verzi a nastaví `Vary`. Přímé požadavky na `.gz` dostanou 404. Starší vydání bez komprimovaných kopií se dále komprimují za běhu.
 
 ## Přechod na existujícím serveru
 
@@ -64,13 +68,15 @@ systemctl enable --now portfolio-update.timer
 systemctl list-timers portfolio-update.timer
 journalctl -u portfolio-update.service -n 30 --no-pager
 curl -fsS -H 'Host: www.jakubdolenek.xyz' http://127.0.0.1/revision.txt
+curl -fsS -D - -o /dev/null -H 'Host: www.jakubdolenek.xyz' -H 'Accept-Encoding: gzip' 'http://127.0.0.1/?lang=cs'
 curl -fsSI -H 'Host: www.jakubdolenek.xyz' -H 'Accept-Language: cs-CZ' http://127.0.0.1/about
 curl -fsSI -H 'Host: www.jakubdolenek.xyz' -H 'Cookie: portfolio_lang=cs' 'http://127.0.0.1/projects?lang=en'
 curl -fsS 'https://www.jakubdolenek.xyz/about?lang=cs' | grep -o '<html lang="cs"'
 curl -fsS 'https://www.jakubdolenek.xyz/projects?lang=en' | grep -o '<html lang="en"'
 ```
 
-- První odpověď na stránku má obsahovat `Content-Language: cs`, druhá `Content-Language: en`. HTML má mít `Cache-Control: private, no-cache` a `Vary: Cookie, Accept-Language`.
+- Na originu má mít komprimovaná stránka `Content-Encoding: gzip`, `Content-Length` odpovídající velikosti `cs/index.html.gz` a `Vary: Accept-Encoding`. Cloudflare může obsah znovu komprimovat.
+- Odpověď na `/about` má obsahovat `Content-Language: cs`, na `/projects?lang=en` pak `Content-Language: en`. HTML má mít `Cache-Control: private, no-cache` a `Vary: Cookie, Accept-Language`.
 - Na Cloudflare vynech HTML ze sdílené cache. Zachovej parametry `lang` a `v` a ověř, že se v různých jazycích nevrací tentýž dokument. Prohlížeč má respektovat délku cache nastavenou na originu. Analytika Cloudflare zůstává spravovaná na okraji sítě.
 - Ověř opakované načtení jednoho verzovaného obrázku, CSS a WOFF2. Na originu mají mít `max-age=31536000, immutable`. Náhledy bez verze a ikony mají kratší platnost.
 
