@@ -28,6 +28,7 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm run test:static
+      - run: bash tools/deploy.test.sh
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run test:browser
         env:

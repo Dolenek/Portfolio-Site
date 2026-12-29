@@ -2,11 +2,15 @@
 
 GitHub Actions po změně v `main` sestaví web na Node.js 22. Před publikováním kontroluje lint, všech šest HTML dokumentů, velikosti skriptů a stylů a funkčnost v Chromiu. Potom zapíše obsah `dist/` a SHA zdrojového commitu v `revision.txt` do větve `deploy`. Ruční spuštění workflow publikuje jen z `main`.
 
-Na serveru běží přibližně jednou za minutu `portfolio-update.timer`. Stahuje pouze sestavené soubory pro aktuální `main`. Po kontrole je uloží do neaktivního adresáře `blue` nebo `green` a atomicky přepne odkaz `/var/lib/portfolio-site/current`. Server nepotřebuje Node.js ani přístupové údaje ke GitHubu.
+Na serveru běží přibližně jednou za minutu `portfolio-update.timer`. Porovná `main` s právě nasazeným vydáním. Když čeká na CI, stahuje větev `deploy` pouze při změně jejího commitu. V `builds.git` uchovává `refs/remotes/origin/deploy`, aby Git při dalších aktualizacích využil objekty z minulého vydání.
+
+Skript ověří shodu `revision.txt` s `main` a úplnost vydání. Při kopírování do neaktivního adresáře `blue` nebo `green` porovnává rsync i obsah souborů, protože Git přidělí všem souborům v archivu čas commitu. Po úspěchu skript atomicky přepne odkaz `/var/lib/portfolio-site/current`. Server nepotřebuje Node.js ani přístupové údaje ke GitHubu.
 
 **Před prvním publikováním nové verze nainstaluj pravidla Nginxu.** Časovač je sám neaktualizuje. Původní pravidlo pro SPA vrací na přímých odkazech i pro češtinu anglickou domovskou stránku. Nová konfigurace dovoluje dočasně obsluhovat i původní sestavení.
 
 ## Lokální ověření
+
+Po `npm run build` spustí `bash tools/deploy.test.sh` na Linuxu test s dočasným repozitářem a vlastním adresářem `STATE_DIRECTORY`. Ověří také čekání na CI, přenos změn, odmítnutí neúplného vydání a návrat. Test potřebuje Git, rsync a tar. Pro testy webu použij Docker.
 
 ```sh
 docker compose -f deploy/docker-compose.yml up --build -d
